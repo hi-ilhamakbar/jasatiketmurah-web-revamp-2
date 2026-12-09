@@ -1,3 +1,5 @@
+import { CalendarCheck2, Handshake, Layers } from "lucide-react";
+import { PageHero } from "@/components/layout/PageHero";
 import { useI18n } from "@/i18n";
 
 /** Long-form "about" copy per language (Chinese has no `zh` entry here, as before, so it falls back to Indonesian). */
@@ -20,40 +22,45 @@ const aboutCopy: Record<string, string[]> = {
 
 export default function About() {
   const { t, lang } = useI18n();
+  const stats = [
+    [<CalendarCheck2 size={22} key="a" />, "2011", t("founded", "Tahun layanan dimulai")],
+    [<Layers size={22} key="b" />, "5", t("categories", "Kategori kebutuhan perjalanan")],
+    [<Handshake size={22} key="c" />, "1", t("partner", "Partner untuk perjalanan Anda")],
+  ];
   return (
-    <main className="page">
-      <div className="wrap about-layout">
-        <div>
-          <h1>{t("aboutTitle", "Perjalanan yang terencana terasa lebih ringan.")}</h1>
-          <p className="page-lead">{t("aboutSub")}</p>
+    <main>
+      <PageHero eyebrow="Jasa Tiket Murah" title={t("aboutTitle", "Perjalanan yang terencana terasa lebih ringan.")} lead={t("aboutSub")} />
+      <div className="container-x page-body">
+        <div className="split">
+          <article className="card card-pad">
+            <h2 className="section-title" style={{ fontSize: 26 }}>
+              {t("aboutDetailTitle", "Partner perjalanan sejak 2011")}
+            </h2>
+            <div id="about-copy" className="grid gap-4" style={{ marginTop: 18, color: "var(--ink-2)", fontSize: 16, lineHeight: 1.75 }}>
+              {(aboutCopy[lang] || aboutCopy.id).map((paragraph) => (
+                <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+              ))}
+            </div>
+          </article>
+          <aside className="grid gap-4">
+            <figure className="promo dark" style={{ minHeight: 0 }}>
+              <blockquote style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.45 }}>{t("aboutQuote", "“Kami percaya perjalanan yang baik berawal dari pilihan yang mudah dipahami.”")}</blockquote>
+              <figcaption style={{ color: "rgb(255 255 255 / .7)", fontSize: 14 }}>— Jasa Tiket Murah</figcaption>
+            </figure>
+          </aside>
         </div>
-        <div className="statement">
-          <p>{t("aboutQuote", "“Kami percaya perjalanan yang baik berawal dari pilihan yang mudah dipahami.”")}</p>
-          <span>Jasa Tiket Murah</span>
-        </div>
-      </div>
-      <section className="wrap about-detail">
-        <h2>{t("aboutDetailTitle", "Partner perjalanan sejak 2011")}</h2>
-        <div id="about-copy">
-          {(aboutCopy[lang] || aboutCopy.id).map((paragraph) => (
-            <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+        <section className="value-row" style={{ marginTop: 24 }}>
+          {stats.map(([icon, value, label], index) => (
+            <article className="card" key={index} style={{ alignItems: "center" }}>
+              <span className="icon-tile">{icon}</span>
+              <div>
+                <b style={{ fontSize: 28, fontWeight: 800 }}>{value}</b>
+                <p>{label}</p>
+              </div>
+            </article>
           ))}
-        </div>
-      </section>
-      <section className="wrap values">
-        <article>
-          <b>2011</b>
-          <p>{t("founded", "Tahun layanan dimulai")}</p>
-        </article>
-        <article>
-          <b>5</b>
-          <p>{t("categories", "Kategori kebutuhan perjalanan")}</p>
-        </article>
-        <article>
-          <b>1</b>
-          <p>{t("partner", "Partner untuk perjalanan Anda")}</p>
-        </article>
-      </section>
+        </section>
+      </div>
     </main>
   );
 }

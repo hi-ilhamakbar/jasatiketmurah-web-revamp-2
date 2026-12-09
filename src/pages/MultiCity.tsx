@@ -1,3 +1,5 @@
+import { ArrowLeft, Plus, Route, Search, Trash2 } from "lucide-react";
+import { PageHero } from "@/components/layout/PageHero";
 import { useEffect, useState, type FormEvent } from "react";
 import { BrandButton } from "@/components/forms/BrandButton";
 import { isoDate, multiCityAirports } from "@/site/data";
@@ -19,44 +21,52 @@ export default function MultiCity() {
   };
 
   return (
-    <main className="page">
-      <section className="wrap">
-        <h1>Rencanakan penerbangan multi-kota.</h1>
-        <p className="page-lead">Tambahkan hingga empat rute perjalanan.</p>
-        <form className="contact-form" id="multi-city-form" onSubmit={submit}>
-          <div id="route-list">
+    <main>
+      <PageHero eyebrow={<><Route size={14} /> Multi-kota</>} title="Rencanakan penerbangan multi-kota." lead="Tambahkan hingga empat rute perjalanan." back={<a className="back-link" href="/#booking"><ArrowLeft size={16} /> Beranda</a>} />
+      <div className="container-x page-body">
+        <form className="card card-pad form" id="multi-city-form" onSubmit={submit} style={{ maxWidth: 920 }}>
+          <div id="route-list" className="grid gap-3">
             {routes.map((route, index) => (
-              <div className="field-grid route-row" key={route.id}>
-                <label>
-                  Rute {index + 1}: Dari
-                  <input required placeholder="Jakarta (CGK)" list="multi-city-airports" autoComplete="off" value={route.from} onChange={(event) => update(route.id, { from: event.target.value })} />
-                </label>
-                <label>
-                  Ke
-                  <input required placeholder="Pilih kota tujuan" list="multi-city-airports" autoComplete="off" value={route.to} onChange={(event) => update(route.id, { to: event.target.value })} />
-                </label>
-                <label>
-                  Tanggal
-                  <input type="date" required min={limits.min || undefined} max={limits.max || undefined} value={route.date} onChange={(event) => update(route.id, { date: event.target.value })} />
-                </label>
-                <button
-                  className="remove-route"
-                  type="button"
-                  aria-label="Hapus rute"
-                  onClick={() => setRoutes((list) => (list.length > 1 ? list.filter((item) => item.id !== route.id) : list))}
-                >
-                  🗑 Hapus
-                </button>
+              <div className="route-row" key={route.id} style={{ display: "grid", gap: 12, padding: 16, borderRadius: 18, background: "var(--canvas)", border: "1px solid var(--line)" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  <span className="badge blue">Rute {index + 1}</span>
+                  <button
+                    className="btn-soft remove-route"
+                    style={{ height: 36 }}
+                    type="button"
+                    aria-label="Hapus rute"
+                    disabled={routes.length === 1}
+                    onClick={() => setRoutes((list) => (list.length > 1 ? list.filter((item) => item.id !== route.id) : list))}
+                  >
+                    <Trash2 size={16} /> Hapus
+                  </button>
+                </div>
+                <div className="form-grid three">
+                  <label className="field">
+                    <span className="field-label">Dari</span>
+                    <input required placeholder="Jakarta (CGK)" list="multi-city-airports" autoComplete="off" value={route.from} onChange={(event) => update(route.id, { from: event.target.value })} />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">Ke</span>
+                    <input required placeholder="Pilih kota tujuan" list="multi-city-airports" autoComplete="off" value={route.to} onChange={(event) => update(route.id, { to: event.target.value })} />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">Tanggal</span>
+                    <input type="date" required min={limits.min || undefined} max={limits.max || undefined} value={route.date} onChange={(event) => update(route.id, { date: event.target.value })} />
+                  </label>
+                </div>
               </div>
             ))}
           </div>
-          <div className="multi-actions">
-            <BrandButton type="button" id="add-route" disabled={routes.length >= 4} onClick={() => setRoutes((list) => (list.length >= 4 ? list : [...list, emptyRoute()]))}>
-              + Tambah rute
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "space-between" }}>
+            <button className="btn-soft" style={{ height: 48 }} type="button" id="add-route" disabled={routes.length >= 4} onClick={() => setRoutes((list) => (list.length >= 4 ? list : [...list, emptyRoute()]))}>
+              <Plus size={18} /> Tambah rute
+            </button>
+            <BrandButton type="submit">
+              <Search size={18} /> Cari penerbangan
             </BrandButton>
-            <BrandButton type="submit">Cari penerbangan</BrandButton>
           </div>
-          <p className="form-feedback" id="multi-city-feedback" aria-live="polite">
+          <p className="feedback" id="multi-city-feedback" aria-live="polite">
             {feedback}
           </p>
         </form>
@@ -65,7 +75,7 @@ export default function MultiCity() {
             <option key={airport} value={airport} />
           ))}
         </datalist>
-      </section>
+      </div>
     </main>
   );
 }

@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { PageHero } from "@/components/layout/PageHero";
 import { useI18n } from "@/i18n";
 
 type Section = [titleKey: string, title: string, textKey: string, text: string];
@@ -6,17 +6,25 @@ type Section = [titleKey: string, title: string, textKey: string, text: string];
 function LegalPage({ titleKey, title, introKey, intro, sections }: { titleKey: string; title: string; introKey: string; intro: string; sections: Section[] }) {
   const { t } = useI18n();
   return (
-    <main className="page">
-      <article className="wrap legal">
-        <h1>{t(titleKey, title)}</h1>
-        <p>{t(introKey, intro)}</p>
-        {sections.map(([headingKey, heading, bodyKey, body]) => (
-          <Fragment key={headingKey}>
-            <h2>{t(headingKey, heading)}</h2>
-            <p>{t(bodyKey, body)}</p>
-          </Fragment>
-        ))}
-      </article>
+    <main>
+      <PageHero compact eyebrow="Jasa Tiket Murah" title={t(titleKey, title)} lead={t(introKey, intro)} />
+      <div className="container-x page-body">
+        <article className="card card-pad" style={{ maxWidth: 820 }}>
+          <ol className="grid gap-7">
+            {sections.map(([headingKey, heading, bodyKey, body], index) => (
+              <li key={headingKey} style={{ display: "grid", gridTemplateColumns: "40px 1fr", gap: 12 }}>
+                <span className="icon-tile" style={{ width: 36, height: 36, borderRadius: 10, fontWeight: 800, fontSize: 14 }}>
+                  {index + 1}
+                </span>
+                <div>
+                  <h2 style={{ fontSize: 19 }}>{t(headingKey, heading)}</h2>
+                  <p style={{ marginTop: 8, color: "var(--ink-2)", lineHeight: 1.75 }}>{t(bodyKey, body)}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </article>
+      </div>
     </main>
   );
 }

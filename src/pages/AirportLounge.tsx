@@ -1,3 +1,5 @@
+import { Armchair, Paperclip, Send } from "lucide-react";
+import { PageHero } from "@/components/layout/PageHero";
 import { useState, type FormEvent } from "react";
 import { BrandButton } from "@/components/forms/BrandButton";
 
@@ -6,6 +8,7 @@ const accepted = new Set(["pdf", "jpg", "jpeg", "png"]);
 export default function AirportLounge() {
   const [feedback, setFeedback] = useState("");
   const [sending, setSending] = useState(false);
+  const [fileNames, setFileNames] = useState("");
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -26,6 +29,7 @@ export default function AirportLounge() {
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.ok) throw new Error(result.message || "Email tidak dapat dikirim.");
       form.reset();
+      setFileNames("");
       setFeedback("Email voucher berhasil dikirim kepada pelanggan.");
     } catch (error) {
       setFeedback((error as Error).message || "Email tidak dapat dikirim saat ini.");
@@ -35,41 +39,53 @@ export default function AirportLounge() {
   };
 
   return (
-    <main className="page lounge-page">
-      <div className="wrap lounge-wrap">
-        <section className="lounge-card" aria-labelledby="lounge-title">
-          <img className="lounge-banner" src="/assets/banner.png" alt="Jasa Tiket Murah global travel services" />
-          <div className="lounge-content">
-            <p className="lounge-eyebrow">Airport lounge</p>
-            <h1 id="lounge-title">Kirim voucher lounge</h1>
-            <p className="page-lead">Isi data pelanggan dan lampirkan voucher untuk dikirimkan melalui email.</p>
-            <form id="airport-lounge-form" className="lounge-form" encType="multipart/form-data" noValidate onSubmit={submit}>
-              <label>
-                <span>Nama pelanggan</span>
-                <input name="customerName" type="text" autoComplete="name" required />
-              </label>
-              <label>
-                <span>Email pelanggan</span>
-                <input name="customerEmail" type="email" autoComplete="email" required />
-              </label>
-              <label>
-                <span>Lampiran voucher</span>
-                <input name="attachments[]" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple required />
-                <small>Anda dapat memilih beberapa berkas sekaligus. Format yang diterima: PDF, JPG, dan PNG.</small>
-              </label>
-              <label className="lounge-honeypot" aria-hidden="true">
-                <span>Website</span>
-                <input name="website" type="text" tabIndex={-1} autoComplete="off" />
-              </label>
-              <BrandButton type="submit" disabled={sending} loading={sending}>
-                Kirim email voucher
-              </BrandButton>
-              <p id="airport-lounge-feedback" className="form-feedback" aria-live="polite">
-                {feedback}
-              </p>
-            </form>
-          </div>
-        </section>
+    <main className="lounge-page">
+      <PageHero eyebrow={<><Armchair size={14} /> Airport lounge</>} title="Kirim voucher lounge" lead="Isi data pelanggan dan lampirkan voucher untuk dikirimkan melalui email." />
+      <div className="container-x page-body">
+        <div className="split" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)" }}>
+          <form id="airport-lounge-form" className="card card-pad form" encType="multipart/form-data" noValidate onSubmit={submit}>
+            <label className="field">
+              <span className="field-label">Nama pelanggan</span>
+              <input name="customerName" type="text" autoComplete="name" required />
+            </label>
+            <label className="field">
+              <span className="field-label">Email pelanggan</span>
+              <input name="customerEmail" type="email" autoComplete="email" required />
+            </label>
+            <label className="upload-tile" style={{ padding: 28 }}>
+              <span className="icon-tile">
+                <Paperclip size={20} />
+              </span>
+              <b>Lampiran voucher</b>
+              <small>{fileNames || "Klik untuk memilih berkas"}</small>
+              <span style={{ fontSize: 12, color: "var(--muted)" }}>Anda dapat memilih beberapa berkas sekaligus. Format yang diterima: PDF, JPG, dan PNG.</span>
+              <input
+                name="attachments[]"
+                type="file"
+                accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                multiple
+                required
+                onChange={(event) => {
+                  const list = [...(event.currentTarget.files ?? [])];
+                  setFileNames(list.length ? list.map((file) => file.name).join(", ") : "");
+                }}
+              />
+            </label>
+            <label className="lounge-honeypot" aria-hidden="true" style={{ position: "absolute", left: -10000, width: 1, height: 1, overflow: "hidden" }}>
+              <span>Website</span>
+              <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+            </label>
+            <BrandButton type="submit" disabled={sending} loading={sending} block>
+              <Send size={18} /> Kirim email voucher
+            </BrandButton>
+            <p id="airport-lounge-feedback" className="feedback" aria-live="polite">
+              {feedback}
+            </p>
+          </form>
+          <figure className="card" style={{ overflow: "hidden", alignSelf: "start" }}>
+            <img src="/assets/banner.png" alt="Jasa Tiket Murah global travel services" style={{ width: "100%", height: "auto", display: "block" }} />
+          </figure>
+        </div>
       </div>
     </main>
   );

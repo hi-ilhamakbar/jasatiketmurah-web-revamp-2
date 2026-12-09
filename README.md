@@ -39,10 +39,21 @@ The PHP code in `public/api/` reads its configuration from the server environmen
 | --- | --- |
 | `JTM_AIRPORT_LOUNGE_CONFIG` | `api/airport-lounge.php` (SMTP, see `docs/airport-lounge-email.md`) |
 | `JTM_VISA_STORAGE` | `api/visa/create.php` |
-| `XENDIT_SECRET_KEY` | `api/visa/create.php` |
 
-See `.env.example`. Do not commit `.env` or any other secret file. Install PHPMailer on the server:
-`cd /home/jasatike/public_html/api && composer install --no-dev --optimize-autoloader`.
+See `.env.example`. Do not commit `.env` or any other secret file.
+
+PHPMailer is committed in `public/api/vendor/` (blocked from the web by its `.htaccess`), so the server needs no Composer.
+To update it locally: `cd public/api && composer update --no-dev --optimize-autoloader`, then rebuild.
+
+Files kept outside `public_html`, in `/home/jasatike/secure/` (create them by hand, permissions 600/700):
+
+| Path | Purpose |
+| --- | --- |
+| `airport-lounge-mail.php` | SMTP settings for the airport lounge form |
+| `visa-storage/` | Uploaded visa documents (created automatically) |
+| `visa-admin-token.txt` | Token for `/visa/admin/` (or set `JTM_VISA_ADMIN_TOKEN`) |
+
+Visa applications have no online payment: the site stores the case and the team sends payment instructions.
 
 ## MCP (optional, for development)
 

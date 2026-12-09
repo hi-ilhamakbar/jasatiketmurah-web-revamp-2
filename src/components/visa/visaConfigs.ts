@@ -54,7 +54,7 @@ const extraTwo = card("additional-two", "Dokumen tambahan 2", false, ANY, "visa-
 const requiredDocument = (key: string, label: string) => card(key, label, true, ANY, "visa-document.png");
 const standardDocuments = [face, passport, ticket(false), hotel(), extraOne, extraTwo];
 const pending = "Pilih kecepatan proses";
-const accepted = () => "Aplikasi diterima.";
+const accepted = (caseNumber?: string) => `Aplikasi ${caseNumber ? `${caseNumber} ` : ""}diterima. Tim kami akan menghubungi Anda untuk instruksi pembayaran.`;
 
 /* ---------------------------------------------------------------- UAE */
 const uaePrices: Record<string, number> = {
@@ -73,7 +73,7 @@ export const uae: VisaConfig = {
   flagAlt: "Bendera Uni Emirat Arab",
   heroTitle: "Ajukan visa UAE dengan mudah.",
   translated: true,
-  submitLabel: "Lanjut ke pembayaran",
+  submitLabel: "Kirim aplikasi",
   sendCountry: false,
   digitsOnlyPhone: false,
   visaTypes: () => [
@@ -95,7 +95,7 @@ export const uae: VisaConfig = {
   speedNote: (_type, _speed, label) => label ?? pending,
   documents: () => standardDocuments,
   nationality: { exclude: ["AE"], defaultValue: "ID" },
-  successMessage: (caseNumber) => `Aplikasi ${caseNumber} diterima.`,
+  successMessage: accepted,
 };
 
 /* ------------------------------------------------------------- Turkey */
@@ -108,7 +108,7 @@ export const turkey: VisaConfig = {
   flagAlt: "Bendera Turki",
   heroTitle: "Ajukan visa Turki dengan mudah.",
   translated: false,
-  submitLabel: "Lanjut ke pembayaran",
+  submitLabel: "Kirim aplikasi",
   sendCountry: true,
   digitsOnlyPhone: true,
   visaTypes: () => [{ value: "turkey-single-30", label: "Single entry · 30 hari" }],
@@ -135,7 +135,7 @@ export const japan: VisaConfig = {
   flagAlt: "Bendera Jepang",
   heroTitle: "Ajukan visa Jepang dengan mudah.",
   translated: false,
-  submitLabel: "Lanjut ke pembayaran",
+  submitLabel: "Kirim aplikasi",
   sendCountry: true,
   digitsOnlyPhone: true,
   visaTypes: () => [{ value: "japan-waiver-multiple-15", label: "Waiver multiple entry · 15 hari" }],
@@ -184,7 +184,7 @@ export const australia: VisaConfig = {
   flagAlt: "Bendera Australia",
   heroTitle: "Ajukan visa Australia dengan mudah.",
   translated: false,
-  submitLabel: "Lanjut ke pembayaran",
+  submitLabel: "Kirim aplikasi",
   sendCountry: true,
   digitsOnlyPhone: true,
   visaTypes: () => [
@@ -350,7 +350,7 @@ export const indonesia: VisaConfig = {
   flagAlt: "Bendera Indonesia",
   heroTitle: "Ajukan visa Indonesia dengan mudah.",
   translated: false,
-  submitLabel: "Lanjut ke pembayaran",
+  submitLabel: "Kirim aplikasi",
   sendCountry: true,
   digitsOnlyPhone: true,
   visaTypes: (lang) =>

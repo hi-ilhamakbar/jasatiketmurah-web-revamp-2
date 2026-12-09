@@ -1,3 +1,4 @@
+import { CircleCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { generateOrderNumber } from "@/site/data";
 
@@ -17,19 +18,26 @@ export default function OrderConfirmation() {
   }, []);
 
   return (
-    <main className="page">
-      <section className="wrap confirmation-card">
-        <span className="confirmation-mark">✓</span>
-        <h1>Pesanan Anda diterima</h1>
-        <p className="page-lead">Simpan nomor pesanan ini untuk memeriksa status atau menghubungi tim kami.</p>
-        <div className="order-code" id="order-number">
-          {order}
-        </div>
-        <p id="order-confirmation-detail">{detail}</p>
-        <a className="primary-button" href="/">
-          Kembali ke beranda
-        </a>
-      </section>
+    <main>
+      <section className="page-hero compact" style={{ paddingBottom: 120 }} />
+      <div className="container-x page-body" style={{ marginTop: -96 }}>
+        <section className="card card-pad" style={{ maxWidth: 640, margin: "0 auto", textAlign: "center", padding: 40 }}>
+          <span style={{ display: "inline-grid", placeItems: "center", width: 64, height: 64, borderRadius: 999, background: "#e7f6ee", color: "var(--success)" }}>
+            <CircleCheck size={34} />
+          </span>
+          <h1 style={{ marginTop: 18, fontSize: 30 }}>Pesanan Anda diterima</h1>
+          <p style={{ marginTop: 10, color: "var(--muted)" }}>Simpan nomor pesanan ini untuk memeriksa status atau menghubungi tim kami.</p>
+          <div className="order-code" id="order-number">
+            {order}
+          </div>
+          <p id="order-confirmation-detail" style={{ color: "var(--ink-2)" }}>
+            {detail}
+          </p>
+          <a className="btn-link primary" href="/" style={{ marginTop: 24 }}>
+            Kembali ke beranda
+          </a>
+        </section>
+      </div>
     </main>
   );
 }

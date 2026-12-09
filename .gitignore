@@ -5,7 +5,6 @@ dist-ssr/
 .env
 .env.*
 !.env.example
-api/vendor/
-public/api/vendor/
 .DS_Store
 *.log
+/secure/

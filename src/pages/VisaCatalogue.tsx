@@ -1,13 +1,15 @@
 import { useState } from "react";
+import { ArrowRight, Plus, Search } from "lucide-react";
+import { PageHero } from "@/components/layout/PageHero";
 import { useI18n } from "@/i18n";
 import { flagUrl } from "@/site/data";
 
 const countries = [
-  { code: "AU", className: "au", keywords: "au australia", name: "Australia", alt: "Bendera Australia" },
-  { code: "ID", className: "id", keywords: "id indonesia", name: "Indonesia", alt: "Bendera Indonesia" },
-  { code: "JP", className: "jp", keywords: "jp japan jepang", name: "Jepang", alt: "Bendera Jepang" },
-  { code: "TR", className: "tr", keywords: "tr turkey turki", name: "Turki", alt: "Bendera Turki" },
-  { code: "AE", className: "ae", keywords: "ae united arab emirates uae uni emirat arab", name: "Uni Emirat Arab", alt: "Bendera Uni Emirat Arab" },
+  { code: "AU", keywords: "au australia", name: "Australia", alt: "Bendera Australia" },
+  { code: "ID", keywords: "id indonesia", name: "Indonesia", alt: "Bendera Indonesia" },
+  { code: "JP", keywords: "jp japan jepang", name: "Jepang", alt: "Bendera Jepang" },
+  { code: "TR", keywords: "tr turkey turki", name: "Turki", alt: "Bendera Turki" },
+  { code: "AE", keywords: "ae united arab emirates uae uni emirat arab", name: "Uni Emirat Arab", alt: "Bendera Uni Emirat Arab" },
 ];
 
 export default function VisaCatalogue() {
@@ -16,12 +18,13 @@ export default function VisaCatalogue() {
   const needle = query.toLowerCase();
   return (
     <main className="visa-catalogue">
-      <section className="wrap visa-catalogue-hero">
-        <p className="visa-kicker">{t("visaKicker", "LAYANAN VISA")}</p>
-        <h1>{t("visaCatalogueTitle", "Jelajahi dunia dengan layanan visa yang jelas.")}</h1>
-        <p>{t("visaCatalogueSub", "Pilih negara tujuan Anda. Persyaratan dan proses ditampilkan secara transparan sebelum Anda mengajukan aplikasi.")}</p>
-        <label className="visa-country-search">
-          <span aria-hidden="true">⌕</span>
+      <PageHero
+        eyebrow={t("visaKicker", "LAYANAN VISA")}
+        title={t("visaCatalogueTitle", "Jelajahi dunia dengan layanan visa yang jelas.")}
+        lead={t("visaCatalogueSub", "Pilih negara tujuan Anda. Persyaratan dan proses ditampilkan secara transparan sebelum Anda mengajukan aplikasi.")}
+      >
+        <label className="visa-search">
+          <Search size={20} color="var(--muted)" aria-hidden="true" />
           <input
             id="visa-country-search"
             placeholder={t("visaSearchPlaceholder", "Cari negara tujuan")}
@@ -30,34 +33,43 @@ export default function VisaCatalogue() {
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
-      </section>
-      <section className="wrap">
-        <div className="visa-country-grid">
+      </PageHero>
+      <div className="container-x page-body">
+        <div className="country-grid">
           {countries.map((country) => (
             <a
               key={country.code}
-              className={`visa-country-card ${country.className}`}
+              className="card country-card visa-country-card"
+              data-country-theme={country.code}
               href={`/visa/${country.code}/`}
               data-country={country.keywords}
               hidden={!country.keywords.includes(needle)}
             >
-              <img className="country-flag" src={flagUrl(country.code, 80)} alt={country.alt} />
-              <div>
-                <h2>{country.name}</h2>
-                <p>Visa tersedia</p>
+              <div className="country-art">
+                <img className="country-flag" src={flagUrl(country.code, 80)} alt={country.alt} />
               </div>
-              <span className="visa-card-cta">Mulai aplikasi →</span>
+              <div className="country-body">
+                <div>
+                  <h2>{country.name}</h2>
+                  <span className="badge green" style={{ marginTop: 8 }}>
+                    Visa tersedia
+                  </span>
+                </div>
+                <span className="text-link" aria-label="Mulai aplikasi">
+                  Mulai aplikasi <ArrowRight size={16} />
+                </span>
+              </div>
             </a>
           ))}
-          <article className="visa-country-card coming" data-country="soon" hidden={!"soon".includes(needle)}>
-            <span className="country-flag">＋</span>
-            <div>
-              <h2>{t("moreCountries", "Negara lainnya")}</h2>
-              <p>{t("comingSoon", "Segera hadir")}</p>
-            </div>
+          <article className="card country-card coming visa-country-card" data-country="soon" hidden={!"soon".includes(needle)}>
+            <span className="icon-tile">
+              <Plus size={20} />
+            </span>
+            <h2 style={{ marginTop: 12, fontSize: 18 }}>{t("moreCountries", "Negara lainnya")}</h2>
+            <p style={{ fontSize: 14 }}>{t("comingSoon", "Segera hadir")}</p>
           </article>
         </div>
-      </section>
+      </div>
     </main>
   );
 }

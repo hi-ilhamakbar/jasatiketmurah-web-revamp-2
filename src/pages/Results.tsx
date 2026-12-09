@@ -1,3 +1,5 @@
+import { ArrowLeft, PlaneTakeoff, SlidersHorizontal } from "lucide-react";
+import { PageHero } from "@/components/layout/PageHero";
 import { useEffect, useState } from "react";
 
 const samples = [
@@ -28,60 +30,73 @@ export default function Results() {
   };
 
   return (
-    <main className="page results-page">
-      <div className="wrap">
-        <a className="back-link" href="/#booking">
-          ← Ubah pencarian
-        </a>
-        <h1>Pilih penerbangan Anda</h1>
-        <p className="page-lead" id="result-route">
-          {routeText}
+    <main className="results-page">
+      <PageHero
+        compact
+        back={
+          <a className="back-link" href="/#booking">
+            <ArrowLeft size={16} /> Ubah pencarian
+          </a>
+        }
+        title="Pilih penerbangan Anda"
+      >
+        <p className="lead" id="result-route" style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 700, color: "var(--ink)" }}>
+          <PlaneTakeoff size={20} /> {routeText}
         </p>
-        <div className="results-layout">
-          <aside className="results-filter">
-            <h2>Filter</h2>
-            <label>
+      </PageHero>
+      <div className="container-x page-body">
+        <div className="split left-aside" style={{ gridTemplateColumns: "280px minmax(0, 1fr)" }}>
+          <aside className="card card-pad sticky-aside results-filter">
+            <h2 className="section-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <SlidersHorizontal size={18} /> Filter
+            </h2>
+            <label className="check" style={{ marginTop: 16 }}>
               <input id="filter-direct" type="checkbox" checked={directOnly} onChange={(event) => setDirectOnly(event.target.checked)} /> Penerbangan langsung
             </label>
           </aside>
-          <section>
-            <div className="results-toolbar">
-              <span>Harga sudah termasuk estimasi pajak</span>
-              <label>
-                Urutkan{" "}
-                <select id="sort-results" value={sort} onChange={(event) => setSort(event.target.value)}>
+          <section className="grid gap-3">
+            <div className="card" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 16px" }}>
+              <span style={{ fontSize: 14, color: "var(--muted)" }}>Harga sudah termasuk estimasi pajak</span>
+              <label className="form" style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14, fontWeight: 600 }}>
+                Urutkan
+                <select id="sort-results" value={sort} onChange={(event) => setSort(event.target.value)} style={{ minHeight: 40, width: "auto" }}>
                   <option value="price-asc">Harga terendah</option>
                   <option value="price-desc">Harga tertinggi</option>
                 </select>
               </label>
             </div>
-            <div id="flight-results" className="flight-results" aria-live="polite">
+            <div id="flight-results" className="grid gap-3" aria-live="polite">
               {ordered.length ? (
                 ordered.map((item) => (
-                  <article className="flight-result" key={item.code}>
-                    <div>
-                      <b>{item.airline}</b>
-                      <small>{item.code} · Economy</small>
+                  <article className="card flight" key={item.code}>
+                    <div className="airline">
+                      <span className="airline-code">{item.code}</span>
+                      <div>
+                        <b>{item.airline}</b>
+                        <small>{item.code} · Economy</small>
+                      </div>
                     </div>
                     <div>
-                      <b>{item.time}</b>
+                      <div className="flight-time">{item.time}</div>
                       <small>
-                        {route.from} → {route.to} · {item.duration}
+                        {route.from} → {route.to} · {item.duration} ·{" "}
+                        <span className={item.stops === 0 ? "badge green" : "badge"} style={{ padding: "2px 8px" }}>
+                          {item.stops === 0 ? "Langsung" : "1 transit"}
+                        </span>
                       </small>
                     </div>
-                    <div>
-                      <small>{item.stops === 0 ? "Langsung" : "1 transit"}</small>
-                    </div>
-                    <div className="result-price">
+                    <div className="flight-price">
                       <b>Rp{item.price.toLocaleString("id-ID")}</b>
-                      <button type="button" onClick={() => choose(item)}>
+                      <button type="button" className="btn-link primary" style={{ minHeight: 42 }} onClick={() => choose(item)}>
                         Pilih
                       </button>
                     </div>
                   </article>
                 ))
               ) : (
-                <p>Tidak ada penerbangan yang cocok dengan filter Anda.</p>
+                <p className="card card-pad" style={{ color: "var(--muted)" }}>
+                  Tidak ada penerbangan yang cocok dengan filter Anda.
+                </p>
               )}
             </div>
           </section>

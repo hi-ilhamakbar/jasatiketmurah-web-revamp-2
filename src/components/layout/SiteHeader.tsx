@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
 import { CURRENCY_STORAGE_KEY, languageOptions, useI18n } from "@/i18n";
 import { currencies } from "@/site/data";
 
@@ -6,8 +7,10 @@ export function SiteHeader() {
   const { t, lang, setLang } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
   const [currency, setCurrency] = useState("IDR");
+  const [path, setPath] = useState("");
 
   useEffect(() => {
+    setPath(location.pathname);
     try {
       setCurrency(localStorage.getItem(CURRENCY_STORAGE_KEY) || "IDR");
     } catch {
@@ -24,41 +27,69 @@ export function SiteHeader() {
     }
   };
 
+  const links = [
+    ["/", t("home", "Beranda")],
+    ["/inspiration/", t("inspiration", "Inspirasi")],
+    ["/about/", t("about", "Tentang kami")],
+    ["/contact/", t("contact", "Hubungi kami")],
+  ];
+  const nav = links.map(([href, label]) => (
+    <a key={href} href={href} aria-current={path === href ? "page" : undefined}>
+      {label}
+    </a>
+  ));
+  const languageSelect = (id?: string) => (
+    <select id={id} className="pill-select" aria-label="Language" value={lang} onChange={(event) => setLang(event.target.value)}>
+      {languageOptions.map((option) => (
+        <option key={option.code} value={option.code}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  );
+  const currencySelect = (id?: string) => (
+    <select id={id} className="pill-select" aria-label="Mata uang" value={currency} onChange={(event) => changeCurrency(event.target.value)}>
+      {currencies.map((code) => (
+        <option key={code} value={code}>
+          {code}
+        </option>
+      ))}
+    </select>
+  );
+  const login = (
+    <button className="btn-link primary" type="button" style={{ minHeight: 40, padding: "0 18px", fontSize: 14 }}>
+      {t("login", "Masuk")}
+    </button>
+  );
+
   return (
-    <div id="site-header">
-      <header className="site-header">
-        <a className="brand" href="/">
-          <img src="/assets/logo.png" alt="JasaTiketMurah.com" width={205} height={75} />
-        </a>
-        <button className="menu-toggle" type="button" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
-          ☰
-        </button>
-        <nav className={menuOpen ? "main-nav open" : "main-nav"}>
-          <a href="/">{t("home", "Beranda")}</a>
-          <a href="/inspiration/">{t("inspiration", "Inspirasi")}</a>
-          <a href="/about/">{t("about", "Tentang kami")}</a>
-          <a href="/contact/">{t("contact", "Hubungi kami")}</a>
-        </nav>
-        <div className="header-right">
-          <select id="language" className="language-select" aria-label="Language" value={lang} onChange={(event) => setLang(event.target.value)}>
-            {languageOptions.map((option) => (
-              <option key={option.code} value={option.code}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          <select id="currency" className="currency-select" aria-label="Mata uang" value={currency} onChange={(event) => changeCurrency(event.target.value)}>
-            {currencies.map((code) => (
-              <option key={code} value={code}>
-                {code}
-              </option>
-            ))}
-          </select>
-          <button className="account-button" type="button">
-            {t("login", "Masuk")}
+    <header className="hdr">
+      <div className="container-x">
+        <div className="hdr-inner">
+          <a className="hdr-logo" href="/" aria-label="JasaTiketMurah.com">
+            <img src="/assets/logo-wide.png" alt="JasaTiketMurah.com" width={177} height={42} />
+          </a>
+          <nav className="hdr-nav" aria-label="Utama">
+            {nav}
+          </nav>
+          <div className="hdr-tools">
+            {languageSelect("language")}
+            {currencySelect("currency")}
+            {login}
+          </div>
+          <button className="hdr-menu" type="button" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
+            {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
-      </header>
-    </div>
+        <div className="hdr-panel" hidden={!menuOpen}>
+          <nav aria-label="Utama">{nav}</nav>
+          <div className="hdr-panel-tools">
+            {languageSelect("language-mobile")}
+            {currencySelect("currency-mobile")}
+          </div>
+          {login}
+        </div>
+      </div>
+    </header>
   );
 }

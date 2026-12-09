@@ -7,11 +7,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit(json_encode(['ok' => false]));
 }
 
-$storage = getenv('JTM_VISA_STORAGE');
-if (!$storage) {
-    http_response_code(503);
-    exit(json_encode(['ok' => false, 'message' => 'Visa service is not configured.']));
-}
+// Applications and uploads live outside public_html: /home/<account>/secure/visa-storage by default.
+$storage = getenv('JTM_VISA_STORAGE') ?: dirname(__DIR__, 3) . '/secure/visa-storage';
 
 $type = $_POST['visaType'] ?? '';
 $country = strtoupper(trim((string) ($_POST['country'] ?? 'AE')));
@@ -143,15 +140,5 @@ $body = '<h2>Application received</h2><p>Your ' . $countryName . ' visa applicat
 $headers = "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nFrom: noreply@jasatiketmurah.com\r\nCc: cs@jasatiketmurah.com\r\nBcc: jasatiketmurah@gmail.com";
 @mail($email, $subject, $body, $headers);
 
-$paymentUrl = null;
-$key = getenv('XENDIT_SECRET_KEY');
-if ($key && function_exists('curl_init')) {
-    $payload = json_encode(['external_id' => $case, 'amount' => $total, 'payer_email' => $email, 'description' => "$countryName Visa $case"]);
-    $request = curl_init('https://api.xendit.co/v2/invoices');
-    curl_setopt_array($request, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $payload, CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_USERPWD => $key . ':', CURLOPT_RETURNTRANSFER => true]);
-    $response = json_decode((string) curl_exec($request), true);
-    curl_close($request);
-    $paymentUrl = $response['invoice_url'] ?? $response['payment_link_url'] ?? null;
-}
-
-echo json_encode(['ok' => true, 'caseNumber' => $case, 'paymentUrl' => $paymentUrl]);
+// No online payment: the team follows up on each application with payment instructions.
+echo json_encode(['ok' => true, 'caseNumber' => $case]);

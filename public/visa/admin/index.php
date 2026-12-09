@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-$storage=getenv('JTM_VISA_STORAGE'); $token=getenv('JTM_VISA_ADMIN_TOKEN'); session_start();
+$secure=dirname(__DIR__,3).'/secure'; $storage=getenv('JTM_VISA_STORAGE')?:$secure.'/visa-storage'; $token=getenv('JTM_VISA_ADMIN_TOKEN')?:trim((string)@file_get_contents($secure.'/visa-admin-token.txt')); session_start();
 if (!$storage || !$token) { http_response_code(503); exit('Visa admin is not configured.'); }
 if (isset($_POST['login_token']) && hash_equals($token,(string)$_POST['login_token'])) { $_SESSION['jtm_visa_admin']=true; header('Location: /visa/admin/'); exit; }
 if (empty($_SESSION['jtm_visa_admin'])) { exit('<!doctype html><title>JTM Visa Admin</title><form method="post" style="max-width:360px;margin:80px auto;font-family:system-ui"><h1>JTM Visa Admin</h1><label>Admin token<input name="login_token" type="password" required style="display:block;width:100%;margin:8px 0 14px;padding:10px"></label><button>Sign in</button></form>'); }

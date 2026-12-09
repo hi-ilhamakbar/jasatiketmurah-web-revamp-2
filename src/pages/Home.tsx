@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { BedDouble, Compass, FileCheck2, Plane, PlaneTakeoff } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, BadgeCheck, BedDouble, Compass, FileCheck2, Headset, LayoutGrid, Plane, PlaneTakeoff, Search, Users } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/motion/tabs";
 import { BrandButton } from "@/components/forms/BrandButton";
 import { PassengerRows, passengerSummary, type Passengers } from "@/components/forms/PassengerCounter";
@@ -19,7 +19,7 @@ function AirportField({ id, label, value, placeholder, onChange }: { id: string;
   const term = value.trim().toLowerCase();
   const matches = airportCatalogue.filter((airport) => `${airport.code} ${airport.city} ${airport.name}`.toLowerCase().includes(term)).slice(0, 6);
   return (
-    <label>
+    <label className="sf">
       <small>{label}</small>
       <input
         id={id}
@@ -34,7 +34,7 @@ function AirportField({ id, label, value, placeholder, onChange }: { id: string;
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 140)}
       />
-      <div className="airport-suggestions" hidden={!open || !matches.length}>
+      <div className="suggestions" hidden={!open || !matches.length}>
         {matches.map((airport) => (
           <button
             type="button"
@@ -152,46 +152,57 @@ export default function Home() {
 
   return (
     <main onInput={resetIdleTimer} onFocus={resetIdleTimer} onClick={resetIdleTimer}>
-      <section id="booking" className="booking-hero">
-        <div className="wrap">
-          <h1>{t("heroTitle", "Pesan perjalanan, dengan cara yang lebih mudah.")}</h1>
-          <p className="hero-sub">{t("heroSub", "Tiket pesawat, hotel, tur, visa, dan transfer dalam satu tempat.")}</p>
-          <section className="search-card">
-            <Tabs value={service} onValueChange={chooseService} className="service-tabs-motion ui-scope">
-              <TabsList aria-label="Layanan">
-                {tabs.map((tab) => (
-                  <TabsTrigger
-                    key={tab.value}
-                    value={tab.value}
-                    icon={tab.icon}
-                    data-service={tab.value}
-                    onClick={(event) => {
-                      const target = destinations[tab.value];
-                      if (!target) return;
-                      event.preventDefault();
-                      window.location.assign(target);
-                    }}
-                  >
-                    {tab.label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-            <div className="trip-types">
+      <section id="booking" className="home-hero">
+        <img src="/assets/hero-booking.png" alt="" fetchPriority="high" />
+        <div className="container-x">
+          <div className="home-hero-copy">
+            <span className="eyebrow">Flight · Hotel · Tour · Visa · Transfer</span>
+            <h1 style={{ marginTop: 20 }}>{t("heroTitle", "Pesan perjalanan, dengan cara yang lebih mudah.")}</h1>
+            <p>{t("heroSub", "Tiket pesawat, hotel, tur, visa, dan transfer dalam satu tempat.")}</p>
+          </div>
+        </div>
+      </section>
+
+      <div className="container-x">
+        <section className="search-panel" aria-label={t("search", "Cari")}>
+          <Tabs value={service} onValueChange={chooseService} className="service-tabs">
+            <TabsList aria-label="Layanan">
+              {tabs.map((tab) => (
+                <TabsTrigger
+                  key={tab.value}
+                  value={tab.value}
+                  icon={tab.icon}
+                  data-service={tab.value}
+                  onClick={(event) => {
+                    const target = destinations[tab.value];
+                    if (!target) return;
+                    event.preventDefault();
+                    window.location.assign(target);
+                  }}
+                >
+                  {tab.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+          <div className="search-options">
+            <div className="segmented" role="radiogroup" aria-label="Jenis perjalanan">
               {(["one-way", "round-trip", "multi-city"] as const).map((value) => (
                 <label key={value}>
-                  <input type="radio" name="trip-type" value={value} checked={tripType === value} onChange={() => changeTripType(value)} />{" "}
+                  <input type="radio" name="trip-type" value={value} checked={tripType === value} onChange={() => changeTripType(value)} />
                   {value === "one-way" ? runtime.oneWay : value === "round-trip" ? runtime.roundTrip : runtime.multiCity}
                 </label>
               ))}
-              <label className="direct-choice">
-                <input type="checkbox" name="direct-only" /> <span>{runtime.direct}</span>
-              </label>
             </div>
-            <form id="search-form" className="search-form" onSubmit={submit}>
+            <label className="check">
+              <input type="checkbox" name="direct-only" /> <span>{runtime.direct}</span>
+            </label>
+          </div>
+          <form id="search-form" className="search-grid" onSubmit={submit}>
+            <div className="route">
               <AirportField id="origin" label={t("from", "Dari")} value={origin} onChange={setOrigin} />
               <button
-                className="swap"
+                className="swap-btn"
                 type="button"
                 aria-label="Tukar asal dan tujuan"
                 onClick={() => {
@@ -199,10 +210,12 @@ export default function Home() {
                   setDestination(origin);
                 }}
               >
-                ⇄
+                <ArrowLeftRight size={16} />
               </button>
               <AirportField id="destination" label={t("to", "Ke")} value={destination} placeholder={placeholder} onChange={setDestination} />
-              <label>
+            </div>
+            <div className="dates">
+              <label className="sf">
                 <small>{t("date", "Tanggal")}</small>
                 <input
                   id="travel-date"
@@ -214,7 +227,7 @@ export default function Home() {
                   onChange={(event) => changeDeparture(event.target.value)}
                 />
               </label>
-              <label className="return-date">
+              <label className="sf">
                 <small>{runtime.return}</small>
                 <input
                   id="return-date"
@@ -228,91 +241,119 @@ export default function Home() {
                   onChange={(event) => setDates((current) => ({ ...current, return: event.target.value }))}
                 />
               </label>
-              {/* A label, as in the legacy markup the grid CSS targets; clicks inside the popover must not re-activate the trigger. */}
-              <label onClick={(event) => (event.target as Element).closest(".traveller-popover") && event.preventDefault()}>
-                <small>{runtime.passengers}</small>
-                <button type="button" className="traveller-trigger" aria-expanded={popoverOpen} onClick={() => setPopoverOpen((open) => !open)}>
-                  {passengerSummary(passengers, runtime as { adult: string; child: string; infant: string })}
+            </div>
+            <div className="passengers sf">
+              <small>{runtime.passengers}</small>
+              <button type="button" className="sf-value traveller-trigger" aria-expanded={popoverOpen} onClick={() => setPopoverOpen((open) => !open)}>
+                {passengerSummary(passengers, runtime as { adult: string; child: string; infant: string })}
+              </button>
+              <div className="popover traveller-popover" hidden={!popoverOpen}>
+                <PassengerRows value={passengers} onChange={setPassengers} maxTotal={7} names={{ adults: runtime.adult, children: runtime.child, infants: runtime.infant }} />
+                <p className="popover-note traveller-note">Maksimal 7 penumpang per pemesanan.</p>
+                <button type="button" className="popover-done traveller-done" onClick={() => setPopoverOpen(false)}>
+                  Selesai
                 </button>
-                <div className="traveller-popover" hidden={!popoverOpen}>
-                  <PassengerRows value={passengers} onChange={setPassengers} maxTotal={7} names={{ adults: runtime.adult, children: runtime.child, infants: runtime.infant }} />
-                  <p className="traveller-note">Maksimal 7 penumpang per pemesanan.</p>
-                  <button type="button" className="traveller-done" onClick={() => setPopoverOpen(false)}>
-                    Selesai
-                  </button>
-                </div>
-              </label>
-              <label>
-                <small>{runtime.bookingClass}</small>
-                <select id="booking-class" name="booking-class">
-                  <option>Ekonomi</option>
-                  <option>Ekonomi Premium</option>
-                  <option>Bisnis</option>
-                  <option>Kelas Utama / Suites</option>
-                </select>
-              </label>
-              <a className="group-booking-inline" href="/group-booking/">
-                {t("groupBookingCta", "Ingin melakukan group booking lebih dari 10 orang? Bisa. Yuk klik di sini.")}
+              </div>
+            </div>
+            <label className="cabin sf">
+              <small>{runtime.bookingClass}</small>
+              <select id="booking-class" name="booking-class">
+                <option>Ekonomi</option>
+                <option>Ekonomi Premium</option>
+                <option>Bisnis</option>
+                <option>Kelas Utama / Suites</option>
+              </select>
+            </label>
+            <div className="submit">
+              <BrandButton type="submit">
+                <Search size={18} /> {t("search", "Cari")}
+              </BrandButton>
+            </div>
+          </form>
+          <div className="search-foot">
+            <a className="group-cta" href="/group-booking/">
+              <Users size={18} /> {t("groupBookingCta", "Ingin melakukan group booking lebih dari 10 orang? Bisa. Yuk klik di sini.")}
+            </a>
+          </div>
+          <p id="search-feedback" className="feedback" aria-live="polite" style={{ marginTop: feedback ? 12 : 0 }}>
+            {feedback}
+          </p>
+        </section>
+
+        <section className="value-row" aria-label="Keunggulan">
+          {[
+            [<BadgeCheck size={22} key="a" />, t("valueTitle", "Pilihan yang relevan"), t("valueText", "Bandingkan opsi perjalanan sesuai kebutuhan Anda.")],
+            [<Headset size={22} key="b" />, t("supportTitle", "Bantuan saat dibutuhkan"), t("supportText", "Tim kami siap membantu sebelum dan sesudah berangkat.")],
+            [<LayoutGrid size={22} key="c" />, t("serviceTitle", "Satu tempat, lengkap"), t("serviceText", "Pesawat, hotel, visa, tur, hingga transfer.")],
+          ].map(([icon, title, text], index) => (
+            <article className="card" key={index}>
+              <span className="icon-tile">{icon}</span>
+              <div>
+                <b>{title}</b>
+                <p>{text}</p>
+              </div>
+            </article>
+          ))}
+        </section>
+
+        <section className="section">
+          <div className="section-head">
+            <h2>{t("servicesTitle", "Perjalanan Anda dimulai di sini.")}</h2>
+            <a className="text-link" href="/inspiration/">
+              {t("inspirationLink", "Lihat inspirasi →")}
+            </a>
+          </div>
+          <div className="service-cards">
+            {[
+              ["#booking", <Plane size={22} key="p" />, t("flight", "Pesawat"), t("flightDesc", "Rute domestik dan internasional."), false],
+              ["#booking", <BedDouble size={22} key="h" />, t("hotel", "Hotel"), t("hotelDesc", "Tempat menginap untuk setiap perjalanan."), false],
+              [klookTourAffiliateUrl, <Compass size={22} key="t" />, t("tour", "Tur"), t("tourDesc", "Aktivitas pilihan di tujuan Anda."), true],
+              ["/visa/", <FileCheck2 size={22} key="v" />, t("visa", "Visa"), t("visaDesc", "Bantuan persiapan dokumen perjalanan."), false],
+            ].map(([href, icon, title, text, external]) => (
+              <a key={href as string + title} href={href as string} className="card service-card" rel={external ? "sponsored noopener" : undefined}>
+                <span className="icon-tile">{icon}</span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+                <span className="go">
+                  <ArrowRight size={16} />
+                </span>
               </a>
-              <BrandButton type="submit">{t("search", "Cari")}</BrandButton>
-            </form>
-            <p id="search-feedback" className="form-feedback" aria-live="polite">
-              {feedback}
-            </p>
-          </section>
-        </div>
-      </section>
-      <section className="wrap product-band">
-        <article>
-          <span className="round-icon">✓</span>
-          <div>
-            <b>{t("valueTitle", "Pilihan yang relevan")}</b>
-            <p>{t("valueText", "Bandingkan opsi perjalanan sesuai kebutuhan Anda.")}</p>
+            ))}
           </div>
-        </article>
-        <article>
-          <span className="round-icon">◎</span>
-          <div>
-            <b>{t("supportTitle", "Bantuan saat dibutuhkan")}</b>
-            <p>{t("supportText", "Tim kami siap membantu sebelum dan sesudah berangkat.")}</p>
+        </section>
+
+        <section className="section promo-grid">
+          <div className="promo dark">
+            <div>
+              <span className="eyebrow" style={{ background: "rgb(255 255 255 / .12)", color: "#fff" }}>
+                <PlaneTakeoff size={14} /> Private Jet Charter
+              </span>
+              <h3 style={{ marginTop: 16 }}>{t("charterTitle", "Private Jet Charter")}</h3>
+              <p>
+                {t(
+                  "charterIntro",
+                  "Atur perjalanan privat domestik maupun internasional dengan jadwal yang fleksibel. Kirim detail kebutuhan Anda, dan tim charter kami akan menghubungi Anda.",
+                )}
+              </p>
+            </div>
+            <a className="btn-link primary" href="/charter/" style={{ alignSelf: "start" }}>
+              {t("requestSubmit", "Request")} <ArrowRight size={16} />
+            </a>
           </div>
-        </article>
-        <article>
-          <span className="round-icon">▣</span>
-          <div>
-            <b>{t("serviceTitle", "Satu tempat, lengkap")}</b>
-            <p>{t("serviceText", "Pesawat, hotel, visa, tur, hingga transfer.")}</p>
+          <div className="promo light">
+            <div>
+              <span className="eyebrow">
+                <Users size={14} /> Group booking
+              </span>
+              <h3 style={{ marginTop: 16 }}>Group booking</h3>
+              <p>{t("groupBookingCta", "Ingin melakukan group booking lebih dari 10 orang? Bisa. Yuk klik di sini.")}</p>
+            </div>
+            <a className="btn-link outline" href="/group-booking/" style={{ alignSelf: "start" }}>
+              Kirim permintaan <ArrowRight size={16} />
+            </a>
           </div>
-        </article>
-      </section>
-      <section className="wrap offers">
-        <div className="section-top">
-          <h2>{t("servicesTitle", "Perjalanan Anda dimulai di sini.")}</h2>
-          <a href="/inspiration/">{t("inspirationLink", "Lihat inspirasi →")}</a>
-        </div>
-        <div className="service-grid">
-          <a href="#booking" className="service-tile">
-            <Plane size={20} aria-hidden="true" />
-            <h3>{t("flight", "Pesawat")}</h3>
-            <p>{t("flightDesc", "Rute domestik dan internasional.")}</p>
-          </a>
-          <a href="#booking" className="service-tile">
-            <BedDouble size={20} aria-hidden="true" />
-            <h3>{t("hotel", "Hotel")}</h3>
-            <p>{t("hotelDesc", "Tempat menginap untuk setiap perjalanan.")}</p>
-          </a>
-          <a href={klookTourAffiliateUrl} className="service-tile" rel="sponsored noopener">
-            <Compass size={20} aria-hidden="true" />
-            <h3>{t("tour", "Tur")}</h3>
-            <p>{t("tourDesc", "Aktivitas pilihan di tujuan Anda.")}</p>
-          </a>
-          <a href="/visa/" className="service-tile">
-            <FileCheck2 size={20} aria-hidden="true" />
-            <h3>{t("visa", "Visa")}</h3>
-            <p>{t("visaDesc", "Bantuan persiapan dokumen perjalanan.")}</p>
-          </a>
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
   );
 }

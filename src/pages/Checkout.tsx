@@ -1,3 +1,5 @@
+import { ArrowLeft, BadgeCheck, PlaneTakeoff, UserRound } from "lucide-react";
+import { PageHero } from "@/components/layout/PageHero";
 import { useEffect, useState, type FormEvent } from "react";
 import { BrandButton } from "@/components/forms/BrandButton";
 import { generateOrderNumber } from "@/site/data";
@@ -32,40 +34,47 @@ export default function Checkout() {
   };
 
   return (
-    <main className="page checkout-page">
-      <div className="wrap">
-        <a className="back-link" href="/results/">
-          ← Kembali ke hasil
-        </a>
-        <h1>Lengkapi pesanan Anda</h1>
-        <div className="checkout-layout">
-          <form id="checkout-form" className="contact-form" onSubmit={submit}>
-            <fieldset className="checkout-choice">
-              <legend>Bagaimana Anda ingin melanjutkan?</legend>
-              <label>
-                <input type="radio" name="bookingMode" value="guest" checked={!member} onChange={() => setMember(false)} /> Lanjut sebagai tamu
-              </label>
-              <label>
-                <input type="radio" name="bookingMode" value="member" checked={member} onChange={() => setMember(true)} /> Masuk sebagai member
-              </label>
+    <main className="checkout-page">
+      <PageHero
+        compact
+        back={
+          <a className="back-link" href="/results/">
+            <ArrowLeft size={16} /> Kembali ke hasil
+          </a>
+        }
+        title="Lengkapi pesanan Anda"
+      />
+      <div className="container-x page-body">
+        <div className="split">
+          <form id="checkout-form" className="card card-pad form" onSubmit={submit}>
+            <fieldset className="grid gap-3">
+              <legend className="field-label" style={{ marginBottom: 10 }}>
+                Bagaimana Anda ingin melanjutkan?
+              </legend>
+              <div className="choice-cards">
+                <label>
+                  <input type="radio" name="bookingMode" value="guest" checked={!member} onChange={() => setMember(false)} /> <UserRound size={18} /> Lanjut sebagai tamu
+                </label>
+                <label>
+                  <input type="radio" name="bookingMode" value="member" checked={member} onChange={() => setMember(true)} /> <BadgeCheck size={18} /> Masuk sebagai member
+                </label>
+              </div>
             </fieldset>
-            <div className="field-grid">
-              <label>
-                Nama lengkap
+            <div className="form-grid">
+              <label className="field">
+                <span className="field-label">Nama lengkap</span>
                 <input name="fullName" required />
               </label>
-              <label>
-                Email
+              <label className="field">
+                <span className="field-label">Email</span>
                 <input name="email" type="email" required />
               </label>
-            </div>
-            <div className="field-grid">
-              <label>
-                No. kontak
+              <label className="field">
+                <span className="field-label">No. kontak</span>
                 <input name="phone" inputMode="tel" required />
               </label>
-              <label>
-                Metode pembayaran
+              <label className="field">
+                <span className="field-label">Metode pembayaran</span>
                 <select name="payment">
                   <option>Transfer bank</option>
                   <option>Kartu kredit/debit</option>
@@ -73,32 +82,38 @@ export default function Checkout() {
                 </select>
               </label>
             </div>
-            <label className="member-password" hidden={!member}>
-              Kata sandi akun
+            <label className="field member-password" hidden={!member}>
+              <span className="field-label">Kata sandi akun</span>
               <input name="password" type="password" autoComplete="current-password" required={member} />
             </label>
-            <BrandButton type="submit">Lanjutkan ke pembayaran</BrandButton>
-            <p id="checkout-feedback" className="form-feedback"></p>
+            <BrandButton type="submit" block>
+              Lanjutkan ke pembayaran
+            </BrandButton>
+            <p id="checkout-feedback" className="feedback"></p>
           </form>
-          <aside className="order-summary">
-            <h2>Ringkasan pesanan</h2>
-            <p id="checkout-route">{summary.route}</p>
-            <div>
+          <aside className="card card-pad sticky-aside order-summary grid gap-4">
+            <h2 className="section-title">Ringkasan pesanan</h2>
+            <p id="checkout-route" style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 800, fontSize: 18 }}>
+              <PlaneTakeoff size={18} /> {summary.route}
+            </p>
+            <div className="summary-row">
               <span>Penerbangan</span>
               <b id="checkout-airline">{summary.airline}</b>
             </div>
-            <div>
+            <div className="summary-row">
               <span>Tanggal</span>
               <b id="checkout-date">{summary.date}</b>
             </div>
-            <div>
+            <div className="summary-row">
               <span>Penumpang</span>
               <b>1 dewasa</b>
             </div>
-            <hr />
-            <div className="order-total">
+            <hr className="divider" />
+            <div className="summary-row" style={{ alignItems: "center" }}>
               <span>Total pembayaran</span>
-              <b id="checkout-total">{summary.price}</b>
+              <b id="checkout-total" style={{ fontSize: 22, color: "var(--accent-blue)" }}>
+                {summary.price}
+              </b>
             </div>
           </aside>
         </div>

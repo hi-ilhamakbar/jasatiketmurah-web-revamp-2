@@ -52,7 +52,7 @@ export function VisaTypeCombobox({
           </option>
         ))}
       </select>
-      <div className="visa-type-combobox">
+      <div className="combobox visa-type-combobox">
         <input
           type="search"
           autoComplete="off"
@@ -83,7 +83,7 @@ export function VisaTypeCombobox({
             }
           }}
         />
-        <div className="visa-type-options" id={`${id}-options`} role="listbox" hidden={!open}>
+        <div className="combobox-list visa-type-options" id={`${id}-options`} role="listbox" hidden={!open}>
           {matches.length ? (
             matches.map((option) => (
               <button
