@@ -12,7 +12,7 @@ export function SiteFooter() {
         <div className="ftr-grid">
           <div>
             <img src="/assets/logo-wide.png" alt="JasaTiketMurah.com" width={177} height={42} loading="lazy" />
-            <p>Flight · Hotel · Tour · Visa · Transfer</p>
+            <p>{t("heroServices")}</p>
             <a className="text-link" href="mailto:cs@jasatiketmurah.com" style={{ marginTop: 16, fontSize: 14 }}>
               <Mail size={16} /> cs@jasatiketmurah.com
             </a>
@@ -31,17 +31,17 @@ export function SiteFooter() {
             <nav>
               <a href="/about/">{t("about", "Tentang kami")}</a>
               <a href="/contact/">{t("contact", "Hubungi kami")}</a>
-              <a href="/terms/">Syarat &amp; ketentuan</a>
-              <a href="/privacy/">Kebijakan privasi</a>
+              <a href="/terms/">{t("termsLink")}</a>
+              <a href="/privacy/">{t("privacyLink")}</a>
             </nav>
           </div>
           <div>
             <h3>{t("footerHelp", "Bantuan")}</h3>
             <nav>
               <a href="mailto:cs@jasatiketmurah.com">cs@jasatiketmurah.com</a>
-              <a href="/contact/">Pusat bantuan</a>
-              <a href="/group-booking/">Group booking</a>
-              <a href="/charter/">Private Jet Charter</a>
+              <a href="/contact/">{t("helpCenter")}</a>
+              <a href="/group-booking/">{t("groupBookingTitle")}</a>
+              <a href="/charter/">{t("charterTitle")}</a>
             </nav>
           </div>
         </div>

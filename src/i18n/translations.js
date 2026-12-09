@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { uiCopy } from './ui.js';
 /* Migrated verbatim from src/i18n/translations.js of the static site. The only
    changes: the catalogue is exported instead of assigned to window.JTM_I18N. */
 /* Single source of truth for all client-facing translations. */
@@ -1530,6 +1531,12 @@ Object.assign(translationCatalogue['zh-Hant'], {charterTitle: '私人飛機包�
 translationCatalogue.lo = {...translationCatalogue.en, home: 'ໜ້າຫຼັກ', inspiration: 'ແຮງບັນດານໃຈ', about: 'ກ່ຽວກັບພວກເຮົາ', contact: 'ຕິດຕໍ່ພວກເຮົາ', login: 'ເຂົ້າສູ່ລະບົບ', heroTitle: 'ຈອງການເດີນທາງໄດ້ງ່າຍຂຶ້ນ', heroSub: 'ຖ້ຽວບິນ ໂຮງແຮມ ທົວ ວີຊາ ແລະ ການຮັບສົ່ງ ໃນບ່ອນດຽວ', flight: 'ຖ້ຽວບິນ', hotel: 'ໂຮງແຮມ', tour: 'ທົວ', visa: 'ວີຊາ', from: 'ຈາກ', to: 'ໄປຫາ', search: 'ຄົ້ນຫາ', charterIntro: 'ຈັດການເດີນທາງສ່ວນຕົວພາຍໃນ ຫຼື ຕ່າງປະເທດຕາມຕາຕະລາງຂອງທ່ານ. ສົ່ງຄວາມຕ້ອງການແລ້ວທີມງານຈະຕິດຕໍ່ທ່ານ.', tripType: 'ປະເພດການເດີນທາງ', pax: 'ຈຳນວນຜູ້ໂດຍສານ', specialRequest: 'ຄຳຮ້ອງຂໍພິເສດ', optional: '(ທາງເລືອກ)', requestSubmit: 'ສົ່ງຄຳຮ້ອງຂໍ'};
 runtimeTranslations.lo = {...runtimeTranslations.en, departure: 'ວັນທີເດີນທາງ', return: 'ວັນທີກັບຄືນ', passengers: 'ຜູ້ໂດຍສານ', oneWay: 'ຖ້ຽວດຽວ', roundTrip: 'ໄປ-ກັບ', multiCity: 'ຫຼາຍເມືອງ', search: 'ຄົ້ນຫາ'};
 JTM_I18N.languageNames.lo = 'ລາວ';
+
+/* Redesign copy: Indonesian and English, other languages fall back to English. */
+Object.entries(translationCatalogue).forEach(([code, locale]) => {
+  const source = code === 'id' ? uiCopy.id : { ...uiCopy.en, ...(uiCopy[code] || {}) };
+  Object.entries(source).forEach(([key, value]) => { if (!(key in locale)) locale[key] = value; });
+});
 
 /* Keep every supported locale in lockstep when new copy is added.  The check
    runs after the shared page and visa copy below has been applied. */

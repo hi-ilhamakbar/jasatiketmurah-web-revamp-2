@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useI18n } from "@/i18n";
 
 export type VisaOption = { value: string; label: string };
 
@@ -17,6 +18,7 @@ export function VisaTypeCombobox({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const { t } = useI18n();
   const selectedLabel = options.find((option) => option.value === value)?.label ?? "";
   const [text, setText] = useState(selectedLabel);
   const [open, setOpen] = useState(false);
@@ -44,7 +46,7 @@ export function VisaTypeCombobox({
     <>
       <select id={id} required hidden value={value} onChange={(event) => onChange(event.target.value)}>
         <option value="" disabled>
-          Pilih jenis visa
+          {t("chooseVisa")}
         </option>
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -56,7 +58,7 @@ export function VisaTypeCombobox({
         <input
           type="search"
           autoComplete="off"
-          placeholder="Cari atau pilih jenis visa"
+          placeholder={t("searchVisaType")}
           role="combobox"
           aria-expanded={open}
           aria-controls={`${id}-options`}

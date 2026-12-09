@@ -39,6 +39,7 @@ The PHP code in `public/api/` reads its configuration from the server environmen
 | --- | --- |
 | `JTM_AIRPORT_LOUNGE_CONFIG` | `api/airport-lounge.php` (SMTP, see `docs/airport-lounge-email.md`) |
 | `JTM_VISA_STORAGE` | `api/visa/create.php` |
+| `SERPAPI_KEY` | `api/flights.php` (or the file `serpapi-key.txt` below) |
 
 See `.env.example`. Do not commit `.env` or any other secret file.
 
@@ -52,6 +53,14 @@ Files kept outside `public_html`, in `/home/jasatike/secure/` (create them by ha
 | `airport-lounge-mail.php` | SMTP settings for the airport lounge form |
 | `visa-storage/` | Uploaded visa documents (created automatically) |
 | `visa-admin-token.txt` | Token for `/visa/admin/` (or set `JTM_VISA_ADMIN_TOKEN`) |
+| `serpapi-key.txt` | SerpAPI key for the live flight search (or set `SERPAPI_KEY`) |
+| `flight-cache/` | 10-minute cache of flight searches (created automatically) |
+
+Flight search: the browser calls `/api/flights.php`, which asks SerpAPI (Google Flights engine) with the key kept on the server.
+Round trips are two steps: choose the departing flight, then the return flight; the price shown is the round-trip total.
+The airport list is `public/data/airports.json`, built from OurAirports (public domain) by `scripts/build-airports.mjs`.
+
+Translations: `node scripts/check-i18n.mjs` lists keys missing in Indonesian or English.
 
 Visa applications have no online payment: the site stores the case and the team sends payment instructions.
 

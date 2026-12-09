@@ -21,7 +21,7 @@ export default function Contact() {
       return;
     }
     // As on the static site, the message is confirmed in the page only; it is not sent anywhere yet.
-    setFeedback("Terima kasih. Pesan Anda siap dikirim ke tim kami.");
+    setFeedback(t("contactThanks"));
     setAnswer("");
     setFormKey((key) => key + 1);
     captcha.refresh();
@@ -49,7 +49,7 @@ export default function Contact() {
               <div className="field">
                 <span className="field-label">{t("phone", "Nomor kontak")}</span>
                 <div className="phone-input">
-                  <CountrySelect kind="dial" name="phoneCountry" defaultValue="+62" ariaLabel="Kode negara" required />
+                  <CountrySelect kind="dial" name="phoneCountry" defaultValue="+62" ariaLabel={t("countryCode")} required />
                   <input name="phone" type="tel" required autoComplete="tel" aria-label={t("phone", "Nomor kontak")} />
                 </div>
               </div>

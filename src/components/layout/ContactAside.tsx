@@ -1,17 +1,19 @@
 import { Clock3, Mail, ShieldCheck } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 /** Side card on the form pages: how to reach the team. */
-export function ContactAside({ title = "Butuh bantuan langsung?" }: { title?: string }) {
+export function ContactAside({ title }: { title?: string }) {
+  const { t } = useI18n();
   return (
     <aside className="card card-pad sticky-aside">
-      <h2 className="section-title">{title}</h2>
+      <h2 className="section-title">{title ?? t("needHelp")}</h2>
       <ul className="info-list" style={{ marginTop: 18 }}>
         <li>
           <span className="icon-tile">
             <Mail size={20} />
           </span>
           <span>
-            <b>Email</b>
+            <b>{t("email")}</b>
             <a className="text-link" href="mailto:cs@jasatiketmurah.com">
               cs@jasatiketmurah.com
             </a>
@@ -22,8 +24,8 @@ export function ContactAside({ title = "Butuh bantuan langsung?" }: { title?: st
             <Clock3 size={20} />
           </span>
           <span>
-            <b>Tindak lanjut</b>
-            Tim kami akan menindaklanjuti setiap permintaan yang masuk.
+            <b>{t("followUp")}</b>
+            {t("followUpText")}
           </span>
         </li>
         <li>
@@ -31,8 +33,8 @@ export function ContactAside({ title = "Butuh bantuan langsung?" }: { title?: st
             <ShieldCheck size={20} />
           </span>
           <span>
-            <b>Data aman</b>
-            Data Anda hanya dipakai untuk menanggapi permintaan ini.
+            <b>{t("dataSafe")}</b>
+            {t("dataSafeText")}
           </span>
         </li>
       </ul>

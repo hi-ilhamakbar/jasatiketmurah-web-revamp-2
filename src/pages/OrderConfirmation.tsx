@@ -1,10 +1,12 @@
 import { CircleCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { generateOrderNumber } from "@/site/data";
+import { useI18n } from "@/i18n";
 
 export default function OrderConfirmation() {
+  const { t } = useI18n();
   const [order, setOrder] = useState("JTMF0000000000");
-  const [detail, setDetail] = useState("Detail pembayaran akan dikirim ke email Anda.");
+  const [email, setEmail] = useState("");
 
   useEffect(() => {
     let stored: { number?: string; customer?: { email?: string } } = {};
@@ -14,7 +16,7 @@ export default function OrderConfirmation() {
       stored = {};
     }
     setOrder(new URLSearchParams(location.search).get("order") || stored.number || generateOrderNumber("F"));
-    if (stored.customer?.email) setDetail(`Ringkasan pesanan dikirim ke ${stored.customer.email}.`);
+    if (stored.customer?.email) setEmail(stored.customer.email);
   }, []);
 
   return (
@@ -25,16 +27,16 @@ export default function OrderConfirmation() {
           <span style={{ display: "inline-grid", placeItems: "center", width: 64, height: 64, borderRadius: 999, background: "#e7f6ee", color: "var(--success)" }}>
             <CircleCheck size={34} />
           </span>
-          <h1 style={{ marginTop: 18, fontSize: 30 }}>Pesanan Anda diterima</h1>
-          <p style={{ marginTop: 10, color: "var(--muted)" }}>Simpan nomor pesanan ini untuk memeriksa status atau menghubungi tim kami.</p>
+          <h1 style={{ marginTop: 18, fontSize: 30 }}>{t("orderReceived")}</h1>
+          <p style={{ marginTop: 10, color: "var(--muted)" }}>{t("orderKeepNumber")}</p>
           <div className="order-code" id="order-number">
             {order}
           </div>
           <p id="order-confirmation-detail" style={{ color: "var(--ink-2)" }}>
-            {detail}
+            {email ? t("orderSummarySentTo").replace("{email}", email) : t("orderPaymentByEmail")}
           </p>
           <a className="btn-link primary" href="/" style={{ marginTop: 24 }}>
-            Kembali ke beranda
+            {t("backHome")}
           </a>
         </section>
       </div>

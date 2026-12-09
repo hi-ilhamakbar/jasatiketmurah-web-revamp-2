@@ -3,6 +3,7 @@ import { ArrowRight, Plus, Search } from "lucide-react";
 import { PageHero } from "@/components/layout/PageHero";
 import { useI18n } from "@/i18n";
 import { flagUrl } from "@/site/data";
+import { countryName } from "@/site/airports";
 
 const countries = [
   { code: "AU", keywords: "au australia", name: "Australia", alt: "Bendera Australia" },
@@ -13,7 +14,7 @@ const countries = [
 ];
 
 export default function VisaCatalogue() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [query, setQuery] = useState("");
   const needle = query.toLowerCase();
   return (
@@ -46,17 +47,17 @@ export default function VisaCatalogue() {
               hidden={!country.keywords.includes(needle)}
             >
               <div className="country-art">
-                <img className="country-flag" src={flagUrl(country.code, 80)} alt={country.alt} />
+                <img className="country-flag" src={flagUrl(country.code, 80)} alt={t("flagOf").replace("{country}", countryName(country.code, lang))} />
               </div>
               <div className="country-body">
                 <div>
-                  <h2>{country.name}</h2>
+                  <h2>{countryName(country.code, lang)}</h2>
                   <span className="badge green" style={{ marginTop: 8 }}>
-                    Visa tersedia
+                    {t("visaAvailable")}
                   </span>
                 </div>
-                <span className="text-link" aria-label="Mulai aplikasi">
-                  Mulai aplikasi <ArrowRight size={16} />
+                <span className="text-link">
+                  {t("startApplication").replace(/\s*→\s*$/, "")} <ArrowRight size={16} />
                 </span>
               </div>
             </a>

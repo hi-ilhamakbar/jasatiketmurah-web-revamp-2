@@ -39,7 +39,7 @@ export function SiteHeader() {
     </a>
   ));
   const languageSelect = (id?: string) => (
-    <select id={id} className="pill-select" aria-label="Language" value={lang} onChange={(event) => setLang(event.target.value)}>
+    <select id={id} className="pill-select" aria-label={t("language")} value={lang} onChange={(event) => setLang(event.target.value)}>
       {languageOptions.map((option) => (
         <option key={option.code} value={option.code}>
           {option.label}
@@ -48,7 +48,7 @@ export function SiteHeader() {
     </select>
   );
   const currencySelect = (id?: string) => (
-    <select id={id} className="pill-select" aria-label="Mata uang" value={currency} onChange={(event) => changeCurrency(event.target.value)}>
+    <select id={id} className="pill-select" aria-label={t("currency")} value={currency} onChange={(event) => changeCurrency(event.target.value)}>
       {currencies.map((code) => (
         <option key={code} value={code}>
           {code}
@@ -69,7 +69,7 @@ export function SiteHeader() {
           <a className="hdr-logo" href="/" aria-label="JasaTiketMurah.com">
             <img src="/assets/logo-wide.png" alt="JasaTiketMurah.com" width={177} height={42} />
           </a>
-          <nav className="hdr-nav" aria-label="Utama">
+          <nav className="hdr-nav" aria-label={t("mainNav")}>
             {nav}
           </nav>
           <div className="hdr-tools">
@@ -77,12 +77,12 @@ export function SiteHeader() {
             {currencySelect("currency")}
             {login}
           </div>
-          <button className="hdr-menu" type="button" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
+          <button className="hdr-menu" type="button" aria-label={t("menu")} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
         <div className="hdr-panel" hidden={!menuOpen}>
-          <nav aria-label="Utama">{nav}</nav>
+          <nav aria-label={t("mainNav")}>{nav}</nav>
           <div className="hdr-panel-tools">
             {languageSelect("language-mobile")}
             {currencySelect("currency-mobile")}

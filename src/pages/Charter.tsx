@@ -8,7 +8,7 @@ import { useSubtractionCaptcha } from "@/lib/hooks";
 import { isoDate } from "@/site/data";
 
 export default function Charter() {
-  const { t, copy } = useI18n();
+  const { t, copy, runtime } = useI18n();
   const captcha = useSubtractionCaptcha();
   const [answer, setAnswer] = useState("");
   const [tripType, setTripType] = useState("one-way");
@@ -30,7 +30,7 @@ export default function Charter() {
       return;
     }
     if (returning && returnDate < departure) {
-      setFeedback("Tanggal pulang tidak boleh lebih awal dari tanggal pergi.");
+      setFeedback(t("charterReturnInvalid"));
       return;
     }
     const payload = Object.fromEntries(new FormData(form));
@@ -57,7 +57,7 @@ export default function Charter() {
   return (
     <main>
       <PageHero
-        eyebrow={<><PlaneTakeoff size={14} /> Private Jet Charter</>}
+        eyebrow={<><PlaneTakeoff size={14} /> {t("charterTitle")}</>}
         title={t("charterTitle", "Private Jet Charter")}
         lead={t(
           "charterIntro",
@@ -68,7 +68,7 @@ export default function Charter() {
         <div className="split">
           <form id="charter-form" className="card card-pad form" onSubmit={submit} key={formKey}>
             <div>
-              <h2 className="section-title">Detail perjalanan</h2>
+              <h2 className="section-title">{t("tripDetails")}</h2>
             </div>
             <div className="form-grid">
               <label className="field">
@@ -90,8 +90,8 @@ export default function Charter() {
               <label className="field">
                 <span className="field-label">{t("tripType", "Jenis perjalanan")}</span>
                 <select name="tripType" value={tripType} onChange={(event) => setTripType(event.target.value)}>
-                  <option value="one-way">{t("oneWay", "Sekali jalan")}</option>
-                  <option value="return">{t("roundTrip", "Pulang-pergi")}</option>
+                  <option value="one-way">{runtime.oneWay}</option>
+                  <option value="return">{runtime.roundTrip}</option>
                 </select>
               </label>
               <label className="field">
@@ -99,11 +99,11 @@ export default function Charter() {
                 <input name="pax" type="number" min={1} max={200} defaultValue={1} required />
               </label>
               <label className="field">
-                <span className="field-label">{t("departure", "Tanggal pergi")}</span>
+                <span className="field-label">{runtime.departure}</span>
                 <input name="departureDate" type="date" required min={today || undefined} value={departure} onChange={(event) => setDeparture(event.target.value)} />
               </label>
               <label className="field charter-return" hidden={!returning}>
-                <span className="field-label">{t("return", "Tanggal pulang")}</span>
+                <span className="field-label">{runtime.return}</span>
                 <input
                   name="returnDate"
                   type="date"
@@ -133,7 +133,7 @@ export default function Charter() {
               {feedback}
             </p>
           </form>
-          <ContactAside title="Tim charter kami" />
+          <ContactAside title={t("charterTeam")} />
         </div>
       </div>
     </main>

@@ -29,7 +29,7 @@ export default function About() {
   ];
   return (
     <main>
-      <PageHero eyebrow="Jasa Tiket Murah" title={t("aboutTitle", "Perjalanan yang terencana terasa lebih ringan.")} lead={t("aboutSub")} />
+      <PageHero eyebrow="JasaTiketMurah.com" title={t("aboutTitle", "Perjalanan yang terencana terasa lebih ringan.")} lead={t("aboutSub")} />
       <div className="container-x page-body">
         <div className="split">
           <article className="card card-pad">
@@ -37,7 +37,7 @@ export default function About() {
               {t("aboutDetailTitle", "Partner perjalanan sejak 2011")}
             </h2>
             <div id="about-copy" className="grid gap-4" style={{ marginTop: 18, color: "var(--ink-2)", fontSize: 16, lineHeight: 1.75 }}>
-              {(aboutCopy[lang] || aboutCopy.id).map((paragraph) => (
+              {(aboutCopy[lang] || aboutCopy[lang.split("-")[0]] || aboutCopy.en).map((paragraph) => (
                 <p key={paragraph.slice(0, 24)}>{paragraph}</p>
               ))}
             </div>

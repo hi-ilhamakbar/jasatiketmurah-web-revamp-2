@@ -6,6 +6,8 @@ import { useI18n } from "@/i18n";
 import { flagUrl, money } from "@/site/data";
 import type { DocumentCard, VisaConfig } from "./visaConfigs";
 import { VisaTypeCombobox } from "./VisaTypeCombobox";
+import { visaText } from "./visaText";
+import { countryName } from "@/site/airports";
 
 const clampApplicants = (value: string) => Math.min(10, Math.max(1, Number(value) || 1));
 
@@ -22,6 +24,7 @@ function ApplicantDocuments({
   open: boolean;
   onToggle: (open: boolean) => void;
 }) {
+  const { t, lang } = useI18n();
   const [selected, setSelected] = useState(0);
   return (
     <details
@@ -38,9 +41,9 @@ function ApplicantDocuments({
           <span className="icon-tile" style={{ width: 34, height: 34, borderRadius: 10 }}>
             <UserRound size={18} />
           </span>
-          Pemohon {index + 1} — Dokumen
+          {t("applicantDocuments").replace("{number}", String(index + 1))}
         </span>
-        <span className={selected ? "badge green" : "badge"}>{selected} file dipilih</span>
+        <span className={selected ? "badge green" : "badge"}>{t("filesSelected").replace("{count}", String(selected))}</span>
       </summary>
       <div className="upload-grid">
         {cards.map((doc) => {
@@ -51,14 +54,14 @@ function ApplicantDocuments({
               <img src={`/assets/${doc.icon}`} alt="" aria-hidden="true" loading="lazy" />
               {preview ? (
                 <span className="preview">
-                  <img src={`/assets/${preview}`} alt={`Contoh ${doc.label}`} loading="lazy" />
+                  <img src={`/assets/${preview}`} alt={t("sampleOf").replace("{label}", visaText(doc.label, lang))} loading="lazy" />
                 </span>
               ) : null}
               <b>
-                {doc.label}
+                {visaText(doc.label, lang)}
                 {doc.required ? " *" : ""}
               </b>
-              <small>Klik untuk upload</small>
+              <small>{t("clickToUpload")}</small>
               <input name={`${doc.key}_${index + 1}${multiple ? "[]" : ""}`} type="file" required={doc.required} multiple={multiple} accept={doc.accept} />
             </label>
           );
@@ -70,8 +73,8 @@ function ApplicantDocuments({
 
 export function VisaApplication({ config }: { config: VisaConfig }) {
   const { t, lang } = useI18n();
-  // Only the UAE page was translated; the others keep their Indonesian copy.
-  const label = (key: string, text: string) => (config.translated ? t(key, text) : text);
+  const label = (key: string, text: string) => t(key, text);
+  const country = countryName(config.country, lang);
   const [type, setType] = useState("");
   const [speed, setSpeed] = useState("");
   const [quantity, setQuantity] = useState("1");
@@ -94,14 +97,14 @@ export function VisaApplication({ config }: { config: VisaConfig }) {
     data.append("visaType", type);
     data.append("processingSpeed", speed);
     data.append("quantity", quantity);
-    setFeedback("Mengirim aplikasi…");
+    setFeedback(t("visaSending"));
     try {
       const response = await fetch("/api/visa/create.php", { method: "POST", body: data });
       const result = await response.json();
-      if (!response.ok || !result.ok) throw new Error(result.message || "Tidak dapat mengirim aplikasi.");
-      setFeedback(config.successMessage(result.caseNumber));
+      if (!response.ok || !result.ok) throw new Error(result.message || t("visaFailed"));
+      setFeedback(t("visaAccepted").replace("{case}", result.caseNumber || "").replace(/\s{2,}/g, " "));
     } catch (error) {
-      setFeedback((error as Error).message || "Aplikasi belum dapat dikirim. Silakan hubungi tim kami.");
+      setFeedback((error as Error).message || t("visaFailed"));
     }
   };
 
@@ -114,11 +117,11 @@ export function VisaApplication({ config }: { config: VisaConfig }) {
           </a>
           <div>
             <span className="visa-country">
-              <img className="country-hero-flag" src={flagUrl(config.country, 80)} alt={config.flagAlt} />
-              {config.countryName}
+              <img className="country-hero-flag" src={flagUrl(config.country, 80)} alt={t("flagOf").replace("{country}", country)} />
+              {country}
             </span>
           </div>
-          <h1>{config.country === "AE" ? t("uaeVisaTitle", config.heroTitle) : config.heroTitle}</h1>
+          <h1>{config.country === "AE" ? t("uaeVisaTitle", config.heroTitle) : t("visaHeroTitle").replace("{country}", country)}</h1>
         </div>
       </section>
       <div className="container-x page-body">
@@ -127,17 +130,17 @@ export function VisaApplication({ config }: { config: VisaConfig }) {
             <h2 className="section-title">{label("chooseVisa", "Pilih jenis visa")}</h2>
             <div className="field">
               <span className="field-label">{label("visaType", "Jenis visa")}</span>
-              <VisaTypeCombobox id={id("visa-type")} options={config.visaTypes(lang)} value={type} onChange={setType} />
+              <VisaTypeCombobox id={id("visa-type")} options={config.visaTypes(lang).map((option) => ({ ...option, label: visaText(option.label, lang) }))} value={type} onChange={setType} />
             </div>
             <label className="field">
               <span className="field-label">{label("processingSpeed", "Kecepatan proses")}</span>
               <select id={id("speed")} required value={speed} onChange={(event) => setSpeed(event.target.value)}>
                 <option value="" disabled>
-                  Pilih kecepatan proses
+                  {t("chooseSpeed")}
                 </option>
                 {config.speeds.map((item) => (
                   <option key={item.value} value={item.value}>
-                    {item.label}
+                    {visaText(item.label, lang)}
                   </option>
                 ))}
               </select>
@@ -151,7 +154,7 @@ export function VisaApplication({ config }: { config: VisaConfig }) {
               <b id={id("price")} suppressHydrationWarning>
                 {price(unit)}
               </b>
-              <small id={id("speed-note")}>{config.speedNote(type, speed, speedLabel)}</small>
+              <small id={id("speed-note")}>{visaText(config.speedNote(type, speed, speedLabel), lang)}</small>
               <hr />
               <span>{label("total", "Total")}</span>
               <b id={id("total")} suppressHydrationWarning style={{ fontSize: 28 }}>
@@ -175,7 +178,7 @@ export function VisaApplication({ config }: { config: VisaConfig }) {
               <div className="field">
                 <span className="field-label">{label("phone", "Nomor kontak")}</span>
                 <div className="phone-input">
-                  <CountrySelect kind="dial" name="phoneCountry" defaultValue="+62" ariaLabel="Kode negara" required />
+                  <CountrySelect kind="dial" name="phoneCountry" defaultValue="+62" ariaLabel={t("countryCode")} required />
                   <input
                     name="phone"
                     type="tel"
@@ -195,32 +198,32 @@ export function VisaApplication({ config }: { config: VisaConfig }) {
                   defaultValue={config.nationality.defaultValue}
                   exclude={config.nationality.exclude}
                   only={config.nationality.only}
-                  placeholder="Pilih kewarganegaraan"
+                  placeholder={t("chooseNationality")}
                   required
                 />
               </label>
             </div>
             <label className="field">
-              <span className="field-label">Alamat lengkap</span>
-              <textarea name="address" rows={3} required placeholder="Masukkan alamat lengkap" />
+              <span className="field-label">{t("fullAddress")}</span>
+              <textarea name="address" rows={3} required placeholder={t("addressPlaceholder")} />
             </label>
             <div className="form-grid three">
               <label className="field">
-                <span className="field-label">Kota</span>
+                <span className="field-label">{t("city")}</span>
                 <input name="city" required autoComplete="address-level2" />
               </label>
               <label className="field">
-                <span className="field-label">Provinsi</span>
+                <span className="field-label">{t("province")}</span>
                 <input name="province" required autoComplete="address-level1" />
               </label>
               <label className="field">
-                <span className="field-label">Kode pos</span>
-                <input name="postalCode" required inputMode="numeric" pattern="[0-9]{4,10}" autoComplete="postal-code" placeholder="Contoh: 10110" />
+                <span className="field-label">{t("postalCode")}</span>
+                <input name="postalCode" required inputMode="numeric" pattern="[0-9]{4,10}" autoComplete="postal-code" placeholder={t("postalPlaceholder")} />
               </label>
             </div>
             {!ready ? (
               <p className="feedback" style={{ background: "var(--canvas)", color: "var(--muted)", fontWeight: 500 }}>
-                Pilih jenis visa dan kecepatan proses untuk mengunggah dokumen.
+                {t("chooseTypeAndSpeed")}
               </p>
             ) : null}
             <div id={id("documents")} hidden={!ready}>

@@ -3,32 +3,6 @@ export const countryDialCodes: [string, string][] = `AF:93|AL:355|DZ:213|AS:1-68
   .split("|")
   .map((item) => item.split(":") as [string, string]);
 
-/** Local airport catalogue used by the flight search until the supplier-backed index is connected. */
-export const airportCatalogue = [
-  { code: "CGK", city: "Jakarta", name: "Soekarno-Hatta International Airport" },
-  { code: "HLP", city: "Jakarta", name: "Halim Perdanakusuma International Airport" },
-  { code: "DPS", city: "Denpasar", name: "I Gusti Ngurah Rai International Airport" },
-  { code: "SUB", city: "Surabaya", name: "Juanda International Airport" },
-  { code: "KNO", city: "Medan", name: "Kualanamu International Airport" },
-  { code: "YIA", city: "Yogyakarta", name: "Yogyakarta International Airport" },
-  { code: "SIN", city: "Singapore", name: "Singapore Changi Airport" },
-  { code: "KUL", city: "Kuala Lumpur", name: "Kuala Lumpur International Airport" },
-  { code: "BKK", city: "Bangkok", name: "Suvarnabhumi Airport" },
-  { code: "NRT", city: "Tokyo", name: "Narita International Airport" },
-  { code: "ICN", city: "Seoul", name: "Incheon International Airport" },
-  { code: "SYD", city: "Sydney", name: "Sydney Kingsford Smith Airport" },
-];
-export type Airport = (typeof airportCatalogue)[number];
-export const airportValue = (airport: Airport) => `${airport.city} (${airport.code})`;
-export const airportMatch = (value: string) =>
-  airportCatalogue.find((airport) => airportValue(airport).toLowerCase() === value.trim().toLowerCase());
-
-/** Suggestions offered on the multi-city form. */
-export const multiCityAirports = [
-  "Jakarta (CGK)", "Denpasar (DPS)", "Surabaya (SUB)", "Yogyakarta (YIA)", "Medan (KNO)",
-  "Singapore (SIN)", "Kuala Lumpur (KUL)", "Bangkok (BKK)", "Tokyo (NRT)", "Seoul (ICN)",
-];
-
 export const currencies = ["IDR", "AUD", "CAD", "CNY", "GBP", "JPY", "KRW", "MYR", "NZD", "PHP", "SGD", "USD", "VND"];
 
 /** Tour is fulfilled by the Klook affiliate partner. */

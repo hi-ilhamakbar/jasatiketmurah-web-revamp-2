@@ -30,7 +30,7 @@ export function CountrySelect({ kind, name, defaultValue, exclude = [], only, pl
 
   const names = useMemo(() => {
     try {
-      return new Intl.DisplayNames([lang === "id" ? "id" : "en"], { type: "region" });
+      return new Intl.DisplayNames([lang, "en"], { type: "region" });
     } catch {
       return null;
     }

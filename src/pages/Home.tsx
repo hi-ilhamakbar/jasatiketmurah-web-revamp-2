@@ -4,55 +4,18 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/motion/tabs";
 import { BrandButton } from "@/components/forms/BrandButton";
 import { PassengerRows, passengerSummary, type Passengers } from "@/components/forms/PassengerCounter";
 import { useI18n } from "@/i18n";
-import { addDays, airportCatalogue, airportMatch, airportValue, isoDate, klookTourAffiliateUrl } from "@/site/data";
+import { AirportField } from "@/components/forms/AirportField";
+import { airportCode } from "@/site/airports";
+import { searchQuery } from "@/site/flights";
+import { addDays, isoDate, klookTourAffiliateUrl } from "@/site/data";
 
 type Service = "flight" | "hotel" | "tour" | "visa" | "charter";
 const presets: Record<"flight" | "hotel", [string, string]> = {
-  flight: ["Jakarta (CGK)", "Pilih kota tujuan"],
-  hotel: ["", "Contoh: Ubud, Bali"],
+  flight: ["Jakarta (CGK)", "destinationPlaceholder"],
+  hotel: ["", "hotelPlaceholder"],
 };
 /** Tabs that leave the search card for another page. */
 const destinations: Partial<Record<Service, string>> = { tour: klookTourAffiliateUrl, visa: "/visa/", charter: "/charter/" };
-
-function AirportField({ id, label, value, placeholder, onChange }: { id: string; label: string; value: string; placeholder?: string; onChange: (value: string) => void }) {
-  const [open, setOpen] = useState(false);
-  const term = value.trim().toLowerCase();
-  const matches = airportCatalogue.filter((airport) => `${airport.code} ${airport.city} ${airport.name}`.toLowerCase().includes(term)).slice(0, 6);
-  return (
-    <label className="sf">
-      <small>{label}</small>
-      <input
-        id={id}
-        value={value}
-        placeholder={placeholder}
-        required
-        autoComplete="off"
-        onChange={(event) => {
-          onChange(event.target.value);
-          setOpen(true);
-        }}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setTimeout(() => setOpen(false), 140)}
-      />
-      <div className="suggestions" hidden={!open || !matches.length}>
-        {matches.map((airport) => (
-          <button
-            type="button"
-            key={airport.code}
-            data-airport={airport.code}
-            onClick={() => {
-              onChange(airportValue(airport));
-              setOpen(false);
-            }}
-          >
-            <b>{airportValue(airport)}</b>
-            <small>{airport.name}</small>
-          </button>
-        ))}
-      </div>
-    </label>
-  );
-}
 
 export default function Home() {
   const { t, runtime } = useI18n();
@@ -64,6 +27,8 @@ export default function Home() {
   const [dates, setDates] = useState({ today: "", max: "", departure: "", return: "" });
   const [passengers, setPassengers] = useState<Passengers>({ adults: 1, children: 0, infants: 0 });
   const [popoverOpen, setPopoverOpen] = useState(false);
+  const [cabin, setCabin] = useState("1");
+  const [directOnly, setDirectOnly] = useState(false);
   const [feedback, setFeedback] = useState("");
   const searchState = useRef<"" | "stored" | "expired">("");
   const idleTimer = useRef<number | undefined>(undefined);
@@ -79,7 +44,7 @@ export default function Home() {
     sessionStorage.removeItem("jtm-last-search");
     sessionStorage.removeItem("jtm-search-results");
     if (searchState.current === "stored") {
-      setFeedback("Sesi pencarian berakhir. Cari lagi untuk mendapatkan data terbaru dari API.");
+      setFeedback(t("searchSessionExpired"));
       searchState.current = "expired";
     }
   };
@@ -124,22 +89,23 @@ export default function Home() {
     sessionStorage.setItem("jtm-last-search", JSON.stringify({ origin, destination, travelDate: dates.departure, savedAt: Date.now() }));
     searchState.current = "stored";
     resetIdleTimer();
-    const from = airportMatch(origin);
-    const to = airportMatch(destination);
+    const from = airportCode(origin);
+    const to = airportCode(destination);
     if (!from || !to) {
-      setFeedback("Pilih bandara dari daftar saran agar rute dapat divalidasi.");
+      setFeedback(t("chooseAirportFromList"));
       return;
     }
-    if (from.code === to.code) {
-      setFeedback("Bandara keberangkatan dan tujuan harus berbeda.");
+    if (from === to) {
+      setFeedback(t("airportsMustDiffer"));
       return;
     }
     if (returning && dates.return < dates.departure) {
-      setFeedback("Tanggal pulang tidak boleh lebih awal dari tanggal berangkat.");
+      setFeedback(t("returnBeforeDeparture"));
       return;
     }
-    setFeedback("Pencarian Anda siap. Harga live akan tersedia setelah integrasi API.");
-    window.location.href = `/results/?${new URLSearchParams({ from: from.code, to: to.code, date: dates.departure })}`;
+    setFeedback(t("searchingFlights"));
+    const query = searchQuery({ from, to, date: dates.departure, returnDate: returning ? dates.return : "", ...passengers, cabin: Number(cabin), direct: directOnly });
+    window.location.href = `/results/?${query}`;
   };
 
   const tabs: { value: Service; icon: ReactNode; label: string }[] = [
@@ -147,7 +113,7 @@ export default function Home() {
     { value: "hotel", icon: <BedDouble size={16} />, label: t("hotel", "Hotel") },
     { value: "tour", icon: <Compass size={16} />, label: t("tour", "Tur") },
     { value: "visa", icon: <FileCheck2 size={16} />, label: t("visa", "Visa") },
-    { value: "charter", icon: <PlaneTakeoff size={16} />, label: "Private Jet Charter" },
+    { value: "charter", icon: <PlaneTakeoff size={16} />, label: t("charterTitle", "Private Jet Charter") },
   ];
 
   return (
@@ -156,7 +122,7 @@ export default function Home() {
         <img src="/assets/hero-booking.png" alt="" fetchPriority="high" />
         <div className="container-x">
           <div className="home-hero-copy">
-            <span className="eyebrow">Flight · Hotel · Tour · Visa · Transfer</span>
+            <span className="eyebrow">{t("heroServices")}</span>
             <h1 style={{ marginTop: 20 }}>{t("heroTitle", "Pesan perjalanan, dengan cara yang lebih mudah.")}</h1>
             <p>{t("heroSub", "Tiket pesawat, hotel, tur, visa, dan transfer dalam satu tempat.")}</p>
           </div>
@@ -166,7 +132,7 @@ export default function Home() {
       <div className="container-x">
         <section className="search-panel" aria-label={t("search", "Cari")}>
           <Tabs value={service} onValueChange={chooseService} className="service-tabs">
-            <TabsList aria-label="Layanan">
+            <TabsList aria-label={t("servicesLabel")}>
               {tabs.map((tab) => (
                 <TabsTrigger
                   key={tab.value}
@@ -186,7 +152,7 @@ export default function Home() {
             </TabsList>
           </Tabs>
           <div className="search-options">
-            <div className="segmented" role="radiogroup" aria-label="Jenis perjalanan">
+            <div className="segmented" role="radiogroup" aria-label={t("tripType")}>
               {(["one-way", "round-trip", "multi-city"] as const).map((value) => (
                 <label key={value}>
                   <input type="radio" name="trip-type" value={value} checked={tripType === value} onChange={() => changeTripType(value)} />
@@ -195,7 +161,7 @@ export default function Home() {
               ))}
             </div>
             <label className="check">
-              <input type="checkbox" name="direct-only" /> <span>{runtime.direct}</span>
+              <input type="checkbox" name="direct-only" checked={directOnly} onChange={(event) => setDirectOnly(event.target.checked)} /> <span>{runtime.direct}</span>
             </label>
           </div>
           <form id="search-form" className="search-grid" onSubmit={submit}>
@@ -204,7 +170,7 @@ export default function Home() {
               <button
                 className="swap-btn"
                 type="button"
-                aria-label="Tukar asal dan tujuan"
+                aria-label={t("swapRoute")}
                 onClick={() => {
                   setOrigin(destination);
                   setDestination(origin);
@@ -212,7 +178,7 @@ export default function Home() {
               >
                 <ArrowLeftRight size={16} />
               </button>
-              <AirportField id="destination" label={t("to", "Ke")} value={destination} placeholder={placeholder} onChange={setDestination} />
+              <AirportField id="destination" label={t("to", "Ke")} value={destination} placeholder={t(placeholder)} onChange={setDestination} />
             </div>
             <div className="dates">
               <label className="sf">
@@ -248,20 +214,20 @@ export default function Home() {
                 {passengerSummary(passengers, runtime as { adult: string; child: string; infant: string })}
               </button>
               <div className="popover traveller-popover" hidden={!popoverOpen}>
-                <PassengerRows value={passengers} onChange={setPassengers} maxTotal={7} names={{ adults: runtime.adult, children: runtime.child, infants: runtime.infant }} />
-                <p className="popover-note traveller-note">Maksimal 7 penumpang per pemesanan.</p>
+                <PassengerRows value={passengers} onChange={setPassengers} maxTotal={7} names={{ adults: t("adults"), children: t("children"), infants: t("infants") }} />
+                <p className="popover-note traveller-note">{t("maxPassengers")}</p>
                 <button type="button" className="popover-done traveller-done" onClick={() => setPopoverOpen(false)}>
-                  Selesai
+                  {t("done")}
                 </button>
               </div>
             </div>
             <label className="cabin sf">
               <small>{runtime.bookingClass}</small>
-              <select id="booking-class" name="booking-class">
-                <option>Ekonomi</option>
-                <option>Ekonomi Premium</option>
-                <option>Bisnis</option>
-                <option>Kelas Utama / Suites</option>
+              <select id="booking-class" name="booking-class" value={cabin} onChange={(event) => setCabin(event.target.value)}>
+                <option value="1">{t("cabinEconomy")}</option>
+                <option value="2">{t("cabinPremium")}</option>
+                <option value="3">{t("cabinBusiness")}</option>
+                <option value="4">{t("cabinFirst")}</option>
               </select>
             </label>
             <div className="submit">
@@ -280,7 +246,7 @@ export default function Home() {
           </p>
         </section>
 
-        <section className="value-row" aria-label="Keunggulan">
+        <section className="value-row" aria-label={t("highlightsLabel")}>
           {[
             [<BadgeCheck size={22} key="a" />, t("valueTitle", "Pilihan yang relevan"), t("valueText", "Bandingkan opsi perjalanan sesuai kebutuhan Anda.")],
             [<Headset size={22} key="b" />, t("supportTitle", "Bantuan saat dibutuhkan"), t("supportText", "Tim kami siap membantu sebelum dan sesudah berangkat.")],
@@ -326,7 +292,7 @@ export default function Home() {
           <div className="promo dark">
             <div>
               <span className="eyebrow" style={{ background: "rgb(255 255 255 / .12)", color: "#fff" }}>
-                <PlaneTakeoff size={14} /> Private Jet Charter
+                <PlaneTakeoff size={14} /> {t("charterTitle", "Private Jet Charter")}
               </span>
               <h3 style={{ marginTop: 16 }}>{t("charterTitle", "Private Jet Charter")}</h3>
               <p>
@@ -337,19 +303,19 @@ export default function Home() {
               </p>
             </div>
             <a className="btn-link primary" href="/charter/" style={{ alignSelf: "start" }}>
-              {t("requestSubmit", "Request")} <ArrowRight size={16} />
+              {t("requestSubmit")} <ArrowRight size={16} />
             </a>
           </div>
           <div className="promo light">
             <div>
               <span className="eyebrow">
-                <Users size={14} /> Group booking
+                <Users size={14} /> {t("groupBookingTitle")}
               </span>
-              <h3 style={{ marginTop: 16 }}>Group booking</h3>
+              <h3 style={{ marginTop: 16 }}>{t("groupBookingTitle")}</h3>
               <p>{t("groupBookingCta", "Ingin melakukan group booking lebih dari 10 orang? Bisa. Yuk klik di sini.")}</p>
             </div>
             <a className="btn-link outline" href="/group-booking/" style={{ alignSelf: "start" }}>
-              Kirim permintaan <ArrowRight size={16} />
+              {t("sendRequest")} <ArrowRight size={16} />
             </a>
           </div>
         </section>

@@ -10,7 +10,7 @@ import { useSubtractionCaptcha } from "@/lib/hooks";
 const initialPassengers: Passengers = { adults: 1, children: 0, infants: 0 };
 
 export default function GroupBooking() {
-  const { copy } = useI18n();
+  const { t, copy, runtime } = useI18n();
   const captcha = useSubtractionCaptcha();
   const [answer, setAnswer] = useState("");
   const [passengers, setPassengers] = useState(initialPassengers);
@@ -26,7 +26,7 @@ export default function GroupBooking() {
       return;
     }
     const payload = Object.fromEntries(new FormData(event.currentTarget));
-    setFeedback("Mengirim permintaan Anda…");
+    setFeedback(t("groupSending"));
     try {
       const response = await fetch("/api/group-booking.php", {
         method: "POST",
@@ -34,12 +34,12 @@ export default function GroupBooking() {
         body: JSON.stringify(payload),
       });
       if (!response.ok) throw new Error();
-      setFeedback("Permintaan terkirim. Salinan email telah dikirim ke alamat Anda.");
+      setFeedback(t("groupSent"));
       setPassengers(initialPassengers);
       setFormKey((key) => key + 1);
     } catch {
       sessionStorage.setItem("jtm-group-booking", JSON.stringify(payload));
-      setFeedback("Permintaan tersimpan. Layanan email sedang tidak tersedia; tim kami akan menindaklanjuti.");
+      setFeedback(t("groupSaved"));
     }
     setAnswer("");
     captcha.refresh();
@@ -48,45 +48,45 @@ export default function GroupBooking() {
   return (
     <main>
       <PageHero
-        eyebrow={<><Users size={14} /> Group booking</>}
-        title="Group booking"
-        lead="Butuh perjalanan untuk lebih dari 10 orang? Kirim detail rencana Anda dan tim kami akan membantu menyiapkan pilihan terbaik."
+        eyebrow={<><Users size={14} /> {t("groupBookingTitle")}</>}
+        title={t("groupBookingTitle")}
+        lead={t("groupBookingLead")}
       />
       <div className="container-x page-body">
         <div className="split">
           <form id="group-booking-form" className="card card-pad form" onSubmit={submit} key={formKey}>
             <div className="form-grid">
               <label className="field">
-                <span className="field-label">Nama lengkap</span>
+                <span className="field-label">{t("fullName")}</span>
                 <input name="name" required />
               </label>
               <label className="field">
-                <span className="field-label">Email</span>
+                <span className="field-label">{t("email")}</span>
                 <input name="email" type="email" required />
               </label>
               <label className="field">
-                <span className="field-label">Dari</span>
+                <span className="field-label">{t("from")}</span>
                 <input name="origin" placeholder="Jakarta (CGK)" required />
               </label>
               <label className="field">
-                <span className="field-label">Ke</span>
+                <span className="field-label">{t("to")}</span>
                 <input name="destination" required />
               </label>
               <label className="field">
-                <span className="field-label">Jenis perjalanan</span>
+                <span className="field-label">{t("tripType")}</span>
                 <select name="tripType">
-                  <option>Sekali jalan</option>
-                  <option>Pulang-pergi</option>
-                  <option>Multi-kota</option>
+                  <option value="One way">{runtime.oneWay}</option>
+                  <option value="Round trip">{runtime.roundTrip}</option>
+                  <option value="Multi-city">{runtime.multiCity}</option>
                 </select>
               </label>
               <label className="field">
-                <span className="field-label">Tanggal</span>
+                <span className="field-label">{t("date")}</span>
                 <input name="date" type="date" required />
               </label>
             </div>
             <div className="field group-passenger-field">
-              <span className="field-label">Penumpang</span>
+              <span className="field-label">{runtime.passengers}</span>
               <button
                 type="button"
                 className="btn-soft group-passenger-trigger"
@@ -94,13 +94,13 @@ export default function GroupBooking() {
                 aria-expanded={popoverOpen}
                 onClick={() => setPopoverOpen((open) => !open)}
               >
-                {passengerSummary(passengers, { adult: "dewasa", child: "anak", infant: "bayi" })}
+                {passengerSummary(passengers, runtime as { adult: string; child: string; infant: string })}
                 <Users size={18} />
               </button>
               <div className="popover group-passenger-popover" hidden={!popoverOpen}>
-                <PassengerRows value={passengers} onChange={setPassengers} names={{ adults: "Dewasa", children: "Anak", infants: "Bayi" }} />
+                <PassengerRows value={passengers} onChange={setPassengers} names={{ adults: t("adults"), children: t("children"), infants: t("infants") }} />
                 <button type="button" className="popover-done group-passenger-done" onClick={() => setPopoverOpen(false)}>
-                  Selesai
+                  {t("done")}
                 </button>
               </div>
               <input type="hidden" name="adults" value={passengers.adults} />
@@ -110,11 +110,11 @@ export default function GroupBooking() {
             <div className="captcha">
               <label className="field" id="group-captcha-label" htmlFor="group-captcha">
                 <span className="field-label">
-                  <strong>{captcha.question("Verifikasi")}</strong>
+                  <strong>{captcha.question(copy("verification"))}</strong>
                 </span>
                 <input id="group-captcha" inputMode="numeric" required value={answer} onChange={(event) => setAnswer(event.target.value)} />
               </label>
-              <BrandButton type="submit">Kirim permintaan</BrandButton>
+              <BrandButton type="submit">{t("sendRequest")}</BrandButton>
             </div>
             <p id="group-booking-feedback" className="feedback" aria-live="polite">
               {feedback}
