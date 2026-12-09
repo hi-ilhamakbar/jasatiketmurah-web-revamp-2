@@ -1,0 +1,101 @@
+/*
+ * Style entry point.
+ *
+ * Tailwind is loaded WITHOUT its preflight reset: the migrated legacy styles
+ * (legacy.css) were written against browser defaults, and resetting them would
+ * change the look of every page. Components from shadcn-style registries
+ * (uiarc, beUI, bencho) get a small reset scoped to `.ui-scope` instead.
+ *
+ * legacy.css is imported unlayered, so it always wins over Tailwind's layers,
+ * exactly as it did when it was the only stylesheet.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "../components/arc/foundation.css";
+@import "./legacy.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Brand palette (COLOR PALETTE.png): navy, royal blue, sky, teal, gold, light gray. */
+@theme inline {
+  --font-sans: "DM Sans", Arial, sans-serif;
+  --color-navy: #0d1b2a;
+  --color-royal: #1e3a8a;
+  --color-sky: #0ea5e9;
+  --color-teal: #14b8a6;
+  --color-gold: #f59e0b;
+  --color-light-gray: #f3f4f6;
+  --color-background: var(--ui-background);
+  --color-foreground: var(--ui-foreground);
+  --color-card: var(--ui-card);
+  --color-card-foreground: var(--ui-foreground);
+  --color-primary: var(--ui-primary);
+  --color-primary-foreground: var(--ui-primary-foreground);
+  --color-muted: var(--ui-muted);
+  --color-muted-foreground: var(--ui-muted-foreground);
+  --color-border: var(--ui-border);
+  --color-ring: var(--ui-ring);
+}
+
+/* shadcn-style tokens, mapped onto the brand palette. Prefixed so they never
+   collide with the Arc tokens (--background, --foreground, --border…). */
+:root {
+  --ui-background: #ffffff;
+  --ui-foreground: #0d1b2a;
+  --ui-card: #ffffff;
+  --ui-primary: #1e3a8a;
+  --ui-primary-foreground: #ffffff;
+  --ui-muted: #f3f4f6;
+  --ui-muted-foreground: #475569;
+  --ui-border: #e2e8f0;
+  --ui-ring: #0ea5e9;
+}
+
+@layer base {
+  .ui-scope,
+  .ui-scope :where(*, ::before, ::after) {
+    box-sizing: border-box;
+    border: 0 solid;
+  }
+  .ui-scope :where(button) {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+  }
+}
+
+/* ---- uiarc Button, themed to the brand (replaces .primary-button) ---- */
+.jtm-button {
+  --foreground: #1e3a8a;
+  --background: #ffffff;
+  --radius-control: 5px;
+  font-family: "DM Sans", Arial, sans-serif;
+  font-weight: 700;
+  font-size: .88rem;
+}
+.jtm-button[data-tone="accent"] { --foreground: #f59e0b; --background: #0d1b2a; }
+.jtm-button.is-block { width: 100%; }
+@media (hover: hover) and (pointer: fine) {
+  .jtm-button:hover:not(:disabled) { opacity: 1; background: #142f72; border-color: #142f72; }
+}
+
+/* ---- beUI Tabs in the booking card (replaces .service-tabs) ---- */
+.service-tabs-motion { display: flex; justify-content: center; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; }
+.service-tabs-motion [role="tablist"] { background: #f3f4f6; }
+.service-tabs-motion [role="tab"] { font: 700 .92rem "DM Sans", Arial, sans-serif; color: #334155; padding: 9px 16px; min-height: 40px; }
+.service-tabs-motion [role="tab"]:hover { color: #0d1b2a; }
+.service-tabs-motion [data-tabs-indicator] { background: #0d1b2a; }
+
+/* ---- bencho rolling counter, sized for the passenger popover ---- */
+.traveller-row .rct { --bencho-fill-slab: #f8fafc; --bencho-fill-on: #1e3a8a; padding: 3px; }
+.traveller-row .rct-btn { width: 30px; }
+.traveller-row .rct-btn:disabled { opacity: .35; cursor: not-allowed; scale: 1; }
+.traveller-row .rct-num { font-size: 16px; font-weight: 700; min-width: 22px; }
+
+/* ---- Adaptations of legacy rules to the React markup ---- */
+/* The passenger picker holds several buttons, so it is a div rather than a label. */
+.service-tile > svg { display: block; width: 26px; height: 26px; color: var(--blue); }
+.traveller-row > .ui-scope { display: flex; }

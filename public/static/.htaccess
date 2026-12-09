@@ -1,0 +1,4 @@
+# Built JS and CSS carry a content hash in their file names: cache them for a year.
+<IfModule mod_headers.c>
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</IfModule>

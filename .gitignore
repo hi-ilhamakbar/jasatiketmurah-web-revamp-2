@@ -1,0 +1,11 @@
+# dist/ is committed on purpose: .cpanel.yml copies it to public_html as is.
+node_modules/
+dist-ssr/
+*.local
+.env
+.env.*
+!.env.example
+api/vendor/
+public/api/vendor/
+.DS_Store
+*.log

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "beui": {
+      "type": "http",
+      "url": "https://mcp.beui.dev/mcp"
+    },
+    "bencho": {
+      "type": "http",
+      "url": "https://bencho.dev/api/mcp?key=${BENCHO_MCP_KEY}"
+    }
+  }
+}
